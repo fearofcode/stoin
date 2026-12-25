@@ -187,3 +187,12 @@ including the `U` final-verb and `E` nonverb markers.
 
 Choose how many repetitions to practice, select IV/FV/NV banks, then practice
 shuffled passes, random prompts, or selected bank-order blocks.
+
+To drill “does not work” (`*URBG`) and “did not work” (`*URBGD`), select
+Final verbs, the empty starter, the negative operator without a modal, the
+simple structure, and both `work` enders. You can also paste phrases one per
+line to practice the engine's preferred outline for each phrase.
+
+With Node.js installed, `make test` includes a comparison of the trainer's
+preferred outlines with the C engine's suggestions for both `phrasing.json`
+and `tests/test-phrasing.json`. Run `make test-trainer` for this check alone.

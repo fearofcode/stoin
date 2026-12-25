@@ -100,6 +100,7 @@ RELEASE_DIR := $(BUILD_DIR)/release
 TARGET := $(BUILD_DIR)/stoin$(EXE_EXT)
 RELEASE_TARGET := $(RELEASE_DIR)/stoin$(EXE_EXT)
 TEST_TARGET := $(BUILD_DIR)/test_steno$(EXE_EXT)
+PHRASE_SUGGESTIONS := $(BUILD_DIR)/phrasing_suggestions$(EXE_EXT)
 
 CORE_SOURCES := $(COMMON_SOURCES) $(PLATFORM_SOURCES)
 CORE_OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES)) \
@@ -111,7 +112,7 @@ RELEASE_CORE_OBJECTS := $(patsubst src/%.c,$(RELEASE_DIR)/%.o,$(CORE_SOURCES)) \
 	$(patsubst third_party/%.c,$(RELEASE_DIR)/third_party/%.o,$(VENDOR_SOURCES))
 RELEASE_APP_OBJECTS := $(RELEASE_DIR)/main.o $(RELEASE_CORE_OBJECTS)
 
-.PHONY: all clean linux macos release run srs-web test windows
+.PHONY: all clean linux macos release run srs-web test test-trainer windows
 
 all: $(TARGET)
 
@@ -134,6 +135,9 @@ $(RELEASE_TARGET): $(RELEASE_APP_OBJECTS) | $(RELEASE_DIR)
 
 $(TEST_TARGET): $(TEST_OBJECTS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_OBJECTS) $(LDFLAGS) -o $@
+
+$(PHRASE_SUGGESTIONS): $(BUILD_DIR)/phrasing_suggestions.o $(CORE_OBJECTS)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 $(BUILD_DIR):
 	mkdir -p $@
@@ -171,6 +175,10 @@ srs-web:
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 	go test ./...
+	@if command -v node >/dev/null 2>&1; then $(MAKE) test-trainer; else echo "Skipping trainer tests (Node.js not found)"; fi
+
+test-trainer: $(PHRASE_SUGGESTIONS)
+	node tests/phrasing_trainer.js ./$(PHRASE_SUGGESTIONS)
 
 clean:
 	rm -rf build
