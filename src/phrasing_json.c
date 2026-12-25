@@ -600,6 +600,19 @@ static bool parse_fv_starters(Phrasing *phrasing, const cJSON *array, const char
             destroy_fv_starter_contents(&starter);
             return false;
         }
+        if (!parse_optional_bool(
+                item,
+                "allow_negative_without_modal",
+                false,
+                &starter.allow_negative_without_modal)) {
+            print_field_error(
+                path,
+                context,
+                "allow_negative_without_modal",
+                "must be a boolean");
+            destroy_fv_starter_contents(&starter);
+            return false;
+        }
         if (!parse_optional_bool(item, "shared", true, &starter.shared)) {
             print_field_error(path, context, "shared", "must be a boolean");
             destroy_fv_starter_contents(&starter);

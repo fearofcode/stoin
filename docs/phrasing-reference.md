@@ -28,7 +28,7 @@
 | STHR | steals | stole |  | stealing | to steal | steal |  | can steal | could steal |
 | SPW | spells | spelled |  | spelling | to spell | spell |  | can spell | could spell |
 | PHR | pulls | pulled |  | pulling | to pull | pull |  | can pull | could pull |
-| KPW | picks | picked |  | picking | to pick | pick |  | can pick | could pick |
+| P | picks | picked |  | picking | to pick | pick |  | can pick | could pick |
 | STPH | puts | put |  | putting | to put | put |  | can put | could put |
 | TKR | keeps | kept |  | keeping | to keep | keep |  | can keep | could keep |
 | KHR | calls | called |  | calling | to call | call |  | can call | could call |
@@ -68,7 +68,8 @@
 | -PBS | in |
 | -BL | like |
 | -T | the |
-| -BT | at |
+| -PT | at |
+| -BT | but |
 | -BZ | as |
 | -PLT | them |
 | -S | us |
@@ -106,6 +107,7 @@
 | -RB | she |
 | -RPBL | him |
 | -GT | though |
+| -FRPB | then |
 | -LS | else |
 | -PBLGTS | something |
 | -PBT | not |
@@ -155,7 +157,7 @@
 
 | Starter | Text | Constraint |
 | --- | --- | --- |
-| ∅ | no starter | modal phrases only |
+| ∅ | no starter | modal or negative phrases only |
 
 ### Shared FV / NV starters
 

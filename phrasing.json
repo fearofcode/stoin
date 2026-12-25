@@ -34,8 +34,13 @@
       },
       {
         "id": "at",
-        "stroke": "-BT",
+        "stroke": "-PT",
         "text": "at"
+      },
+      {
+        "id": "but",
+        "stroke": "-BT",
+        "text": "but"
       },
       {
         "id": "as",
@@ -221,6 +226,11 @@
         "id": "though",
         "stroke": "-GT",
         "text": "though"
+      },
+      {
+        "id": "then",
+        "stroke": "-FRPB",
+        "text": "then"
       },
       {
         "id": "else",
@@ -897,7 +907,7 @@
         ]
       },
       {
-        "stroke": "KPW",
+        "stroke": "P",
         "forms": [
           {
             "stroke": "",
@@ -1861,9 +1871,10 @@
         "id": "empty",
         "stroke": "",
         "text": "",
-        "label": "no starter (modal phrases)",
+        "label": "no starter (modal or negative phrases)",
         "agreement": "third_singular",
         "requires_modal": true,
+        "allow_negative_without_modal": true,
         "shared": false
       },
       {
@@ -3291,8 +3302,13 @@
       },
       {
         "id": "at",
-        "stroke": "-BT",
+        "stroke": "-PT",
         "text": "at"
+      },
+      {
+        "id": "but",
+        "stroke": "-BT",
+        "text": "but"
       },
       {
         "id": "as",
@@ -3478,6 +3494,11 @@
         "id": "though",
         "stroke": "-GT",
         "text": "though"
+      },
+      {
+        "id": "then",
+        "stroke": "-FRPB",
+        "text": "then"
       },
       {
         "id": "else",

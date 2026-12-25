@@ -246,6 +246,14 @@ static bool build_fv_long(
     }
 }
 
+static bool fv_starter_accepts_operator(const Fv_Starter *starter, Fv_Operator operator)
+{
+    if (!starter->requires_modal || operator.modal != FV_MODAL_NONE) {
+        return true;
+    }
+    return starter->allow_negative_without_modal && operator.negative;
+}
+
 static Phrase_Lookup_Result lookup_final_verb(
     const Phrasing *phrasing,
     uint64_t bits,
@@ -256,7 +264,7 @@ static Phrase_Lookup_Result lookup_final_verb(
         const Fv_Starter *starter = &phrasing->fv_starters[i];
         for (size_t j = 0; j < arrlenu(phrasing->fv_operators); ++j) {
             Fv_Operator operator = phrasing->fv_operators[j];
-            if (starter->requires_modal && operator.modal == FV_MODAL_NONE) {
+            if (!fv_starter_accepts_operator(starter, operator)) {
                 continue;
             }
             for (size_t k = 0; k < arrlenu(phrasing->fv_structures); ++k) {
@@ -400,7 +408,7 @@ static bool add_final_verb_suggestions(Phrasing *phrasing)
         const Fv_Starter *starter = &phrasing->fv_starters[i];
         for (size_t j = 0; j < arrlenu(phrasing->fv_operators); ++j) {
             const Fv_Operator operator = phrasing->fv_operators[j];
-            if (starter->requires_modal && operator.modal == FV_MODAL_NONE) {
+            if (!fv_starter_accepts_operator(starter, operator)) {
                 continue;
             }
             for (size_t k = 0; k < arrlenu(phrasing->fv_structures); ++k) {

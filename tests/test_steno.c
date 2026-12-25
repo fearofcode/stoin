@@ -332,6 +332,27 @@ int main(void)
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
     steno_set_phrase_active(steno, true);
+    ok = ok && handle_test_stroke(steno, "*URBG");
+    ok = ok && handle_test_stroke(steno, "*U-RBGD");
+    steno_set_phrase_active(steno, false);
+    ok = ok && expect_string(
+        "starterless FV negative phrases",
+        output.text,
+        "does not work did not work");
+
+    ok = ok && reset_test_steno(&steno, &config);
+    clear_test_output(&output);
+    steno_set_phrase_active(steno, true);
+    ok = ok && handle_test_stroke(steno, "URBG");
+    steno_set_phrase_active(steno, false);
+    ok = ok && expect_string(
+        "starterless FV positive phrase remains unavailable",
+        output.text,
+        "URBG");
+
+    ok = ok && reset_test_steno(&steno, &config);
+    clear_test_output(&output);
+    steno_set_phrase_active(steno, true);
     ok = ok && handle_test_stroke(steno, "SHRU-BD");
     ok = ok && handle_test_stroke(steno, "SHREUD");
     ok = ok && handle_test_stroke(steno, "SHR*EUD");

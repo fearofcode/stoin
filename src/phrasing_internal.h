@@ -62,6 +62,7 @@ typedef struct Fv_Starter {
     Fv_Agreement agreement;
     char *text;
     bool requires_modal;
+    bool allow_negative_without_modal;
     bool shared;
 } Fv_Starter;
 
