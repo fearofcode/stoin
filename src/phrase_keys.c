@@ -4,6 +4,16 @@
 
 #include "../third_party/stb_ds.h"
 
+void phrase_pulse_arm(Phrase_Pulse *pulse, uint64_t expires_ms)
+{
+    platform_atomic_exchange_u64(&pulse->expires_ms, expires_ms);
+}
+
+bool phrase_pulse_take(Phrase_Pulse *pulse, uint64_t now_ms)
+{
+    return platform_atomic_exchange_u64(&pulse->expires_ms, 0) > now_ms;
+}
+
 bool phrase_keys_init(Phrase_Keys *phrase_keys)
 {
     if (phrase_keys == NULL) {

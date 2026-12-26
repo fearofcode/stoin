@@ -38,6 +38,16 @@ typedef void (*Platform_File_Watch_Fn)(void *userdata);
 typedef struct Platform_Atomic_Bool Platform_Atomic_Bool;
 typedef struct Platform_Serial_Port Platform_Serial_Port;
 
+// Mono signed PCM. Calls are serialized on a capture thread. Stop waits for them to finish.
+#define PLATFORM_MIC_RATE 48000
+typedef void (*Platform_Mic_Fn)(const int16_t *samples, size_t count, void *userdata);
+typedef struct Platform_Mic Platform_Mic;
+Platform_Mic *platform_mic_start(Platform_Mic_Fn callback, void *userdata);
+void platform_mic_stop(Platform_Mic *mic);
+
+uint64_t platform_atomic_load_u64(uint64_t *value);
+uint64_t platform_atomic_exchange_u64(uint64_t *value, uint64_t replacement);
+
 Platform_Atomic_Bool *platform_atomic_bool_create(bool initial_value);
 void platform_atomic_bool_destroy(Platform_Atomic_Bool *value);
 void platform_atomic_bool_store(Platform_Atomic_Bool *value, bool new_value);

@@ -3,6 +3,16 @@
 #include <stdatomic.h>
 #include <stdlib.h>
 
+uint64_t platform_atomic_load_u64(uint64_t *value)
+{
+    return __atomic_load_n(value, __ATOMIC_ACQUIRE);
+}
+
+uint64_t platform_atomic_exchange_u64(uint64_t *value, uint64_t replacement)
+{
+    return __atomic_exchange_n(value, replacement, __ATOMIC_ACQ_REL);
+}
+
 struct Platform_Atomic_Bool {
     atomic_bool value;
 };

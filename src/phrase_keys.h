@@ -19,6 +19,15 @@ typedef struct Phrase_Keys {
     Phrase_Key_Binding *bindings;
 } Phrase_Keys;
 
+// A brief alternative to holding a phrase key. Multiple cues before the
+// same stroke refresh the deadline without arming unrelated future strokes.
+typedef struct Phrase_Pulse {
+    uint64_t expires_ms;
+} Phrase_Pulse;
+
+void phrase_pulse_arm(Phrase_Pulse *pulse, uint64_t expires_ms);
+bool phrase_pulse_take(Phrase_Pulse *pulse, uint64_t now_ms);
+
 bool phrase_keys_init(Phrase_Keys *phrase_keys);
 void phrase_keys_destroy(Phrase_Keys *phrase_keys);
 bool phrase_keys_bind(

@@ -57,4 +57,9 @@ build\windows\stoin.exe --phrase-key F13 --phrase-key F14
 
 `--phrase-key` is repeatable, so either pedal can activate the same phrase layer.
 
+To use a short hum, select your headset as the default input and run
+`build\windows\stoin.exe --test-mic`. Then add `--phrase-mic` to your usual
+command. The Windows build uses WinMM. See the
+[microphone setup and calibration guide](mic-test.md).
+
 Windows may block simulated input into elevated applications when Stoin itself is not elevated. If translations work in normal apps but not in an administrator window, run Stoin with matching privileges.

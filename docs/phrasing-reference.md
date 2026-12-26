@@ -2,6 +2,10 @@
 
 ## Phrase layer
 
+Use `--phrase-key KEY` to bind a pedal or `--phrase-mic` to mark a stroke
+with a short hum. Both can be active together. See the
+[microphone setup and calibration guide](mic-test.md).
+
 | Phrase type | Marker | Stroke shape |
 | --- | --- | --- |
 | Initial verb (IV) | ∅ | IV stem + IV form + shared tail |
