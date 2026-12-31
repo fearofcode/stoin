@@ -155,6 +155,27 @@ $(TEST_TARGET): $(TEST_OBJECTS) | $(BUILD_DIR)
 $(PHRASE_SUGGESTIONS): $(BUILD_DIR)/phrasing_suggestions.o $(CORE_OBJECTS)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
+# The offline grammar and probe only need stroke, dictionary and text operations.
+PHRASE_OBJECTS := $(addprefix $(BUILD_DIR)/,steno_stroke.o stb_ds_impl.o text_util.o util.o third_party/cjson/cJSON.o)
+PHRASE_EXPORT := $(BUILD_DIR)/phrase_export$(EXE_EXT)
+PHRASE_PROBE := $(BUILD_DIR)/phrase_probe$(EXE_EXT)
+PHOENIX ?= $(HOME)/Downloads/phoenix.json
+
+$(PHRASE_EXPORT): $(wildcard tools/phrase-search/phrasing*.c) $(wildcard tools/phrase-search/phrasing*.h) $(PHRASE_OBJECTS)
+	$(CC) $(CFLAGS) -I src $(filter %.c %.o,$^) $(LDFLAGS) -o $@
+
+$(PHRASE_PROBE): tools/phrase-search/probe.c $(BUILD_DIR)/dictionary.o $(BUILD_DIR)/translation_match.o $(PHRASE_OBJECTS)
+	$(CC) $(CFLAGS) -I src $^ $(LDFLAGS) -o $@
+
+.PHONY: phrase-search tw test-tw
+phrase-search: $(PHRASE_PROBE) $(PHRASE_EXPORT)
+
+tw: phrase-search
+	python3 tools/phrase-search/tw.py --probe "$(PHRASE_PROBE)" --engine "$(PHRASE_EXPORT)" --phoenix "$(PHOENIX)" $(if $(AUGMENTATIONS),--extra "$(AUGMENTATIONS)")
+
+test-tw: phrase-search
+	python3 tools/phrase-search/test_tw.py "$(PHRASE_PROBE)" "$(PHRASE_EXPORT)"
+
 $(BUILD_DIR):
 	mkdir -p $@
 
@@ -200,6 +221,7 @@ mic-test:
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 	go test ./...
+	@if command -v python3 >/dev/null 2>&1; then $(MAKE) test-tw; else echo "Skipping TW tests (Python 3 not found)"; fi
 	@if command -v node >/dev/null 2>&1; then $(MAKE) test-trainer; else echo "Skipping trainer tests (Node.js not found)"; fi
 	@if command -v node >/dev/null 2>&1; then node tests/mic_detector.mjs; else echo "Skipping mic tests (Node.js not found)"; fi
 

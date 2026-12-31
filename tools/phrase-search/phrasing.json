@@ -1,0 +1,3961 @@
+{
+  "shared_banks": true,
+  "initial_verbs": {
+    "tails": [
+      {
+        "id": "empty",
+        "stroke": "",
+        "text": ""
+      },
+      {
+        "id": "a",
+        "stroke": "-B",
+        "text": "a"
+      },
+      {
+        "id": "an",
+        "stroke": "-PB",
+        "text": "an"
+      },
+      {
+        "id": "in",
+        "stroke": "-PBS",
+        "text": "in"
+      },
+      {
+        "id": "like",
+        "stroke": "-BL",
+        "text": "like"
+      },
+      {
+        "id": "the",
+        "stroke": "-T",
+        "text": "the"
+      },
+      {
+        "id": "at",
+        "stroke": "-PT",
+        "text": "at"
+      },
+      {
+        "id": "but",
+        "stroke": "-BT",
+        "text": "but"
+      },
+      {
+        "id": "as",
+        "stroke": "-BZ",
+        "text": "as"
+      },
+      {
+        "id": "them",
+        "stroke": "-PLT",
+        "text": "them"
+      },
+      {
+        "id": "us",
+        "stroke": "-S",
+        "text": "us"
+      },
+      {
+        "id": "our",
+        "stroke": "-SZ",
+        "text": "our"
+      },
+      {
+        "id": "we",
+        "stroke": "OB",
+        "text": "we"
+      },
+      {
+        "id": "you",
+        "stroke": "-RP",
+        "text": "you"
+      },
+      {
+        "id": "they",
+        "stroke": "-TS",
+        "text": "they"
+      },
+      {
+        "id": "her",
+        "stroke": "-R",
+        "text": "her"
+      },
+      {
+        "id": "it",
+        "stroke": "-P",
+        "text": "it"
+      },
+      {
+        "id": "his",
+        "stroke": "-Z",
+        "text": "his"
+      },
+      {
+        "id": "that",
+        "stroke": "-RT",
+        "text": "that"
+      },
+      {
+        "id": "can",
+        "stroke": "-G",
+        "text": "can"
+      },
+      {
+        "id": "and",
+        "stroke": "-PBZ",
+        "text": "and"
+      },
+      {
+        "id": "if",
+        "stroke": "-FZ",
+        "text": "if"
+      },
+      {
+        "id": "of",
+        "stroke": "-F",
+        "text": "of"
+      },
+      {
+        "id": "of_the",
+        "stroke": "-FT",
+        "text": "of the"
+      },
+      {
+        "id": "of_us",
+        "stroke": "-FS",
+        "text": "of us"
+      },
+      {
+        "id": "off",
+        "stroke": "-FP",
+        "text": "off"
+      },
+      {
+        "id": "on",
+        "stroke": "OPB",
+        "text": "on"
+      },
+      {
+        "id": "for",
+        "stroke": "-FR",
+        "text": "for"
+      },
+      {
+        "id": "to",
+        "stroke": "O",
+        "text": "to"
+      },
+      {
+        "id": "or",
+        "stroke": "OR",
+        "text": "or"
+      },
+      {
+        "id": "only",
+        "stroke": "OPBL",
+        "text": "only"
+      },
+      {
+        "id": "also",
+        "stroke": "OLS",
+        "text": "also"
+      },
+      {
+        "id": "just",
+        "stroke": "-PBLG",
+        "text": "just"
+      },
+      {
+        "id": "still",
+        "stroke": "-LTS",
+        "text": "still"
+      },
+      {
+        "id": "often",
+        "stroke": "OFT",
+        "text": "often"
+      },
+      {
+        "id": "after",
+        "stroke": "-FRT",
+        "text": "after"
+      },
+      {
+        "id": "other",
+        "stroke": "ORT",
+        "text": "other"
+      },
+      {
+        "id": "onto",
+        "stroke": "OPBT",
+        "text": "onto"
+      },
+      {
+        "id": "unless",
+        "stroke": "-PBLS",
+        "text": "unless"
+      },
+      {
+        "id": "there",
+        "stroke": "-RGT",
+        "text": "there"
+      },
+      {
+        "id": "such",
+        "stroke": "-FPS",
+        "text": "such"
+      },
+      {
+        "id": "he",
+        "stroke": "-RPB",
+        "text": "he"
+      },
+      {
+        "id": "she",
+        "stroke": "-RB",
+        "text": "she"
+      },
+      {
+        "id": "him",
+        "stroke": "-RPBL",
+        "text": "him"
+      },
+      {
+        "id": "though",
+        "stroke": "-GT",
+        "text": "though"
+      },
+      {
+        "id": "then",
+        "stroke": "-FRPB",
+        "text": "then"
+      },
+      {
+        "id": "else",
+        "stroke": "-LS",
+        "text": "else"
+      },
+      {
+        "id": "something",
+        "stroke": "-PBLGTS",
+        "text": "something"
+      },
+      {
+        "id": "not",
+        "stroke": "-PBT",
+        "text": "not"
+      },
+      {
+        "id": "more",
+        "stroke": "-RPL",
+        "text": "more"
+      },
+      {
+        "id": "well",
+        "stroke": "-FL",
+        "text": "well"
+      },
+      {
+        "id": "much",
+        "stroke": "-FPBL",
+        "text": "much"
+      },
+      {
+        "id": "many",
+        "stroke": "-PBL",
+        "text": "many"
+      },
+      {
+        "id": "enough",
+        "stroke": "-FPB",
+        "text": "enough"
+      },
+      {
+        "id": "again",
+        "stroke": "-PBG",
+        "text": "again"
+      },
+      {
+        "id": "before",
+        "stroke": "-FRB",
+        "text": "before"
+      },
+      {
+        "id": "over",
+        "stroke": "OFR",
+        "text": "over"
+      },
+      {
+        "id": "from",
+        "stroke": "-FRPL",
+        "text": "from"
+      },
+      {
+        "id": "some",
+        "stroke": "-PLS",
+        "text": "some"
+      },
+      {
+        "id": "good",
+        "stroke": "-GZ",
+        "text": "good"
+      },
+      {
+        "id": "really",
+        "stroke": "-RL",
+        "text": "really"
+      },
+      {
+        "id": "back",
+        "stroke": "-BG",
+        "text": "back"
+      },
+      {
+        "id": "right",
+        "stroke": "-RTS",
+        "text": "right"
+      },
+      {
+        "id": "less",
+        "stroke": "-LZ",
+        "text": "less"
+      },
+      {
+        "id": "up",
+        "stroke": "-RPG",
+        "text": "up"
+      },
+      {
+        "id": "up_to",
+        "stroke": "ORPG",
+        "text": "up to"
+      },
+      {
+        "id": "up_the",
+        "stroke": "-RPGT",
+        "text": "up the"
+      },
+      {
+        "id": "out",
+        "stroke": "OTS",
+        "text": "out"
+      },
+      {
+        "id": "with",
+        "stroke": "-RBG",
+        "text": "with"
+      },
+      {
+        "id": "your",
+        "stroke": "-RZ",
+        "text": "your"
+      },
+      {
+        "id": "its",
+        "stroke": "-PZ",
+        "text": "its"
+      },
+      {
+        "id": "my",
+        "stroke": "-PLZ",
+        "text": "my"
+      },
+      {
+        "id": "myself",
+        "stroke": "-PLSZ",
+        "text": "myself"
+      },
+      {
+        "id": "me",
+        "stroke": "-PL",
+        "text": "me"
+      },
+      {
+        "id": "all",
+        "stroke": "-L",
+        "text": "all"
+      },
+      {
+        "id": "all_the",
+        "stroke": "-LT",
+        "text": "all the"
+      },
+      {
+        "id": "one",
+        "stroke": "-PBTS",
+        "text": "one"
+      },
+      {
+        "id": "who",
+        "stroke": "-RPLG",
+        "text": "who"
+      },
+      {
+        "id": "what",
+        "stroke": "-BLG",
+        "text": "what"
+      },
+      {
+        "id": "when",
+        "stroke": "-PBGS",
+        "text": "when"
+      },
+      {
+        "id": "where",
+        "stroke": "-RLG",
+        "text": "where"
+      },
+      {
+        "id": "why",
+        "stroke": "-BGT",
+        "text": "why"
+      },
+      {
+        "id": "how",
+        "stroke": "-PLG",
+        "text": "how"
+      },
+      {
+        "id": "this",
+        "stroke": "-FTS",
+        "text": "this"
+      },
+      {
+        "id": "these",
+        "stroke": "-FSZ",
+        "text": "these"
+      },
+      {
+        "id": "those",
+        "stroke": "-FTZ",
+        "text": "those"
+      },
+      {
+        "id": "going_to",
+        "stroke": "-GTS",
+        "text": "going to"
+      },
+      {
+        "id": "will",
+        "stroke": "-RBL",
+        "text": "will"
+      }
+    ],
+    "stems": [
+      {
+        "stroke": "PW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "is"
+          },
+          {
+            "stroke": "-D",
+            "text": "was"
+          },
+          {
+            "stroke": "A*E",
+            "text": "are"
+          },
+          {
+            "stroke": "E-D",
+            "text": "were"
+          },
+          {
+            "stroke": "*E",
+            "text": "to be"
+          },
+          {
+            "stroke": "AE",
+            "text": "be"
+          },
+          {
+            "stroke": "A",
+            "text": "can be"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could be"
+          }
+        ]
+      },
+      {
+        "stroke": "H",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "has"
+          },
+          {
+            "stroke": "-D",
+            "text": "had"
+          },
+          {
+            "stroke": "AE",
+            "text": "have"
+          },
+          {
+            "stroke": "*E",
+            "text": "to have"
+          },
+          {
+            "stroke": "A",
+            "text": "can have"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could have"
+          }
+        ]
+      },
+      {
+        "stroke": "S",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "sees"
+          },
+          {
+            "stroke": "-D",
+            "text": "saw"
+          },
+          {
+            "stroke": "AE",
+            "text": "see"
+          },
+          {
+            "stroke": "*",
+            "text": "seeing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to see"
+          },
+          {
+            "stroke": "A",
+            "text": "can see"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could see"
+          }
+        ]
+      },
+      {
+        "stroke": "ST",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "says"
+          },
+          {
+            "stroke": "-D",
+            "text": "said"
+          },
+          {
+            "stroke": "AE",
+            "text": "say"
+          },
+          {
+            "stroke": "*",
+            "text": "saying"
+          },
+          {
+            "stroke": "*E",
+            "text": "to say"
+          },
+          {
+            "stroke": "A",
+            "text": "can say"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could say"
+          }
+        ]
+      },
+      {
+        "stroke": "TH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "thinks"
+          },
+          {
+            "stroke": "-D",
+            "text": "thought"
+          },
+          {
+            "stroke": "AE",
+            "text": "think"
+          },
+          {
+            "stroke": "*",
+            "text": "thinking"
+          },
+          {
+            "stroke": "*E",
+            "text": "to think"
+          },
+          {
+            "stroke": "A",
+            "text": "can think"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could think"
+          }
+        ]
+      },
+      {
+        "stroke": "THR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "tells"
+          },
+          {
+            "stroke": "-D",
+            "text": "told"
+          },
+          {
+            "stroke": "AE",
+            "text": "tell"
+          },
+          {
+            "stroke": "*",
+            "text": "telling"
+          },
+          {
+            "stroke": "*E",
+            "text": "to tell"
+          },
+          {
+            "stroke": "A",
+            "text": "can tell"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could tell"
+          }
+        ]
+      },
+      {
+        "stroke": "KPH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "catches"
+          },
+          {
+            "stroke": "-D",
+            "text": "caught"
+          },
+          {
+            "stroke": "AE",
+            "text": "catch"
+          },
+          {
+            "stroke": "*",
+            "text": "catching"
+          },
+          {
+            "stroke": "*E",
+            "text": "to catch"
+          },
+          {
+            "stroke": "A",
+            "text": "can catch"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could catch"
+          }
+        ]
+      },
+      {
+        "stroke": "TW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "looks"
+          },
+          {
+            "stroke": "-D",
+            "text": "looked"
+          },
+          {
+            "stroke": "AE",
+            "text": "look"
+          },
+          {
+            "stroke": "*",
+            "text": "looking"
+          },
+          {
+            "stroke": "*E",
+            "text": "to look"
+          },
+          {
+            "stroke": "A",
+            "text": "can look"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could look"
+          }
+        ]
+      },
+      {
+        "stroke": "HR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "holds"
+          },
+          {
+            "stroke": "-D",
+            "text": "held"
+          },
+          {
+            "stroke": "AE",
+            "text": "hold"
+          },
+          {
+            "stroke": "*",
+            "text": "holding"
+          },
+          {
+            "stroke": "*E",
+            "text": "to hold"
+          },
+          {
+            "stroke": "A",
+            "text": "can hold"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could hold"
+          }
+        ]
+      },
+      {
+        "stroke": "SH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "shows"
+          },
+          {
+            "stroke": "-D",
+            "text": "showed"
+          },
+          {
+            "stroke": "AE",
+            "text": "show"
+          },
+          {
+            "stroke": "*",
+            "text": "showing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to show"
+          },
+          {
+            "stroke": "A",
+            "text": "can show"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could show"
+          }
+        ]
+      },
+      {
+        "stroke": "SHR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "sells"
+          },
+          {
+            "stroke": "-D",
+            "text": "sold"
+          },
+          {
+            "stroke": "AE",
+            "text": "sell"
+          },
+          {
+            "stroke": "*",
+            "text": "selling"
+          },
+          {
+            "stroke": "*E",
+            "text": "to sell"
+          },
+          {
+            "stroke": "A",
+            "text": "can sell"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could sell"
+          }
+        ]
+      },
+      {
+        "stroke": "STHR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "steals"
+          },
+          {
+            "stroke": "-D",
+            "text": "stole"
+          },
+          {
+            "stroke": "AE",
+            "text": "steal"
+          },
+          {
+            "stroke": "*",
+            "text": "stealing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to steal"
+          },
+          {
+            "stroke": "A",
+            "text": "can steal"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could steal"
+          }
+        ]
+      },
+      {
+        "stroke": "SPW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "spells"
+          },
+          {
+            "stroke": "-D",
+            "text": "spelled"
+          },
+          {
+            "stroke": "AE",
+            "text": "spell"
+          },
+          {
+            "stroke": "*",
+            "text": "spelling"
+          },
+          {
+            "stroke": "*E",
+            "text": "to spell"
+          },
+          {
+            "stroke": "A",
+            "text": "can spell"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could spell"
+          }
+        ]
+      },
+      {
+        "stroke": "PHR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "pulls"
+          },
+          {
+            "stroke": "-D",
+            "text": "pulled"
+          },
+          {
+            "stroke": "AE",
+            "text": "pull"
+          },
+          {
+            "stroke": "*",
+            "text": "pulling"
+          },
+          {
+            "stroke": "*E",
+            "text": "to pull"
+          },
+          {
+            "stroke": "A",
+            "text": "can pull"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could pull"
+          }
+        ]
+      },
+      {
+        "stroke": "P",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "picks"
+          },
+          {
+            "stroke": "-D",
+            "text": "picked"
+          },
+          {
+            "stroke": "AE",
+            "text": "pick"
+          },
+          {
+            "stroke": "*",
+            "text": "picking"
+          },
+          {
+            "stroke": "*E",
+            "text": "to pick"
+          },
+          {
+            "stroke": "A",
+            "text": "can pick"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could pick"
+          }
+        ]
+      },
+      {
+        "stroke": "STPH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "puts"
+          },
+          {
+            "stroke": "-D",
+            "text": "put"
+          },
+          {
+            "stroke": "AE",
+            "text": "put"
+          },
+          {
+            "stroke": "*",
+            "text": "putting"
+          },
+          {
+            "stroke": "*E",
+            "text": "to put"
+          },
+          {
+            "stroke": "A",
+            "text": "can put"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could put"
+          }
+        ]
+      },
+      {
+        "stroke": "TKR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "keeps"
+          },
+          {
+            "stroke": "-D",
+            "text": "kept"
+          },
+          {
+            "stroke": "AE",
+            "text": "keep"
+          },
+          {
+            "stroke": "*",
+            "text": "keeping"
+          },
+          {
+            "stroke": "*E",
+            "text": "to keep"
+          },
+          {
+            "stroke": "A",
+            "text": "can keep"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could keep"
+          }
+        ]
+      },
+      {
+        "stroke": "KHR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "calls"
+          },
+          {
+            "stroke": "-D",
+            "text": "called"
+          },
+          {
+            "stroke": "AE",
+            "text": "call"
+          },
+          {
+            "stroke": "*",
+            "text": "calling"
+          },
+          {
+            "stroke": "*E",
+            "text": "to call"
+          },
+          {
+            "stroke": "A",
+            "text": "can call"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could call"
+          }
+        ]
+      },
+      {
+        "stroke": "TK",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "does"
+          },
+          {
+            "stroke": "-D",
+            "text": "did"
+          },
+          {
+            "stroke": "AE",
+            "text": "do"
+          },
+          {
+            "stroke": "*",
+            "text": "doing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to do"
+          },
+          {
+            "stroke": "A",
+            "text": "can do"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could do"
+          }
+        ]
+      },
+      {
+        "stroke": "TKPW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "goes"
+          },
+          {
+            "stroke": "-D",
+            "text": "went"
+          },
+          {
+            "stroke": "AE",
+            "text": "go"
+          },
+          {
+            "stroke": "*",
+            "text": "going"
+          },
+          {
+            "stroke": "*E",
+            "text": "to go"
+          },
+          {
+            "stroke": "A",
+            "text": "can go"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could go"
+          }
+        ]
+      },
+      {
+        "stroke": "W",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "wants"
+          },
+          {
+            "stroke": "-D",
+            "text": "wanted"
+          },
+          {
+            "stroke": "AE",
+            "text": "want"
+          },
+          {
+            "stroke": "*",
+            "text": "wanting"
+          },
+          {
+            "stroke": "*E",
+            "text": "to want"
+          },
+          {
+            "stroke": "A",
+            "text": "can want"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could want"
+          }
+        ]
+      },
+      {
+        "stroke": "SK",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "asks"
+          },
+          {
+            "stroke": "-D",
+            "text": "asked"
+          },
+          {
+            "stroke": "AE",
+            "text": "ask"
+          },
+          {
+            "stroke": "*",
+            "text": "asking"
+          },
+          {
+            "stroke": "*E",
+            "text": "to ask"
+          },
+          {
+            "stroke": "A",
+            "text": "can ask"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could ask"
+          }
+        ]
+      },
+      {
+        "stroke": "SP",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "happens"
+          },
+          {
+            "stroke": "-D",
+            "text": "happened"
+          },
+          {
+            "stroke": "AE",
+            "text": "happen"
+          },
+          {
+            "stroke": "*",
+            "text": "happening"
+          },
+          {
+            "stroke": "*E",
+            "text": "to happen"
+          },
+          {
+            "stroke": "A",
+            "text": "can happen"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could happen"
+          }
+        ]
+      },
+      {
+        "stroke": "SW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "feels"
+          },
+          {
+            "stroke": "-D",
+            "text": "felt"
+          },
+          {
+            "stroke": "AE",
+            "text": "feel"
+          },
+          {
+            "stroke": "*",
+            "text": "feeling"
+          },
+          {
+            "stroke": "*E",
+            "text": "to feel"
+          },
+          {
+            "stroke": "A",
+            "text": "can feel"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could feel"
+          }
+        ]
+      },
+      {
+        "stroke": "K",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "comes"
+          },
+          {
+            "stroke": "-D",
+            "text": "came"
+          },
+          {
+            "stroke": "AE",
+            "text": "come"
+          },
+          {
+            "stroke": "*",
+            "text": "coming"
+          },
+          {
+            "stroke": "*E",
+            "text": "to come"
+          },
+          {
+            "stroke": "A",
+            "text": "can come"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could come"
+          }
+        ]
+      },
+      {
+        "stroke": "TPH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "knows"
+          },
+          {
+            "stroke": "-D",
+            "text": "knew"
+          },
+          {
+            "stroke": "AE",
+            "text": "know"
+          },
+          {
+            "stroke": "*",
+            "text": "knowing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to know"
+          },
+          {
+            "stroke": "A",
+            "text": "can know"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could know"
+          }
+        ]
+      },
+      {
+        "stroke": "TKPWH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "gets"
+          },
+          {
+            "stroke": "-D",
+            "text": "got"
+          },
+          {
+            "stroke": "AE",
+            "text": "get"
+          },
+          {
+            "stroke": "*",
+            "text": "getting"
+          },
+          {
+            "stroke": "*E",
+            "text": "to get"
+          },
+          {
+            "stroke": "A",
+            "text": "can get"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could get"
+          }
+        ]
+      },
+      {
+        "stroke": "PWHR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "believes"
+          },
+          {
+            "stroke": "-D",
+            "text": "believed"
+          },
+          {
+            "stroke": "AE",
+            "text": "believe"
+          },
+          {
+            "stroke": "*",
+            "text": "believing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to believe"
+          },
+          {
+            "stroke": "A",
+            "text": "can believe"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could believe"
+          }
+        ]
+      },
+      {
+        "stroke": "KW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "becomes"
+          },
+          {
+            "stroke": "-D",
+            "text": "became"
+          },
+          {
+            "stroke": "AE",
+            "text": "become"
+          },
+          {
+            "stroke": "*",
+            "text": "becoming"
+          },
+          {
+            "stroke": "*E",
+            "text": "to become"
+          },
+          {
+            "stroke": "A",
+            "text": "can become"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could become"
+          }
+        ]
+      },
+      {
+        "stroke": "KH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "runs"
+          },
+          {
+            "stroke": "-D",
+            "text": "ran"
+          },
+          {
+            "stroke": "AE",
+            "text": "run"
+          },
+          {
+            "stroke": "*",
+            "text": "running"
+          },
+          {
+            "stroke": "*E",
+            "text": "to run"
+          },
+          {
+            "stroke": "A",
+            "text": "can run"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could run"
+          }
+        ]
+      },
+      {
+        "stroke": "PH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "makes"
+          },
+          {
+            "stroke": "-D",
+            "text": "made"
+          },
+          {
+            "stroke": "AE",
+            "text": "make"
+          },
+          {
+            "stroke": "*",
+            "text": "making"
+          },
+          {
+            "stroke": "*E",
+            "text": "to make"
+          },
+          {
+            "stroke": "A",
+            "text": "can make"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could make"
+          }
+        ]
+      },
+      {
+        "stroke": "T",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "takes"
+          },
+          {
+            "stroke": "-D",
+            "text": "took"
+          },
+          {
+            "stroke": "AE",
+            "text": "take"
+          },
+          {
+            "stroke": "*",
+            "text": "taking"
+          },
+          {
+            "stroke": "*E",
+            "text": "to take"
+          },
+          {
+            "stroke": "A",
+            "text": "can take"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could take"
+          }
+        ]
+      },
+      {
+        "stroke": "TP",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "finds"
+          },
+          {
+            "stroke": "-D",
+            "text": "found"
+          },
+          {
+            "stroke": "AE",
+            "text": "find"
+          },
+          {
+            "stroke": "*",
+            "text": "finding"
+          },
+          {
+            "stroke": "*E",
+            "text": "to find"
+          },
+          {
+            "stroke": "A",
+            "text": "can find"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could find"
+          }
+        ]
+      },
+      {
+        "stroke": "STP",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "gives"
+          },
+          {
+            "stroke": "-D",
+            "text": "gave"
+          },
+          {
+            "stroke": "AE",
+            "text": "give"
+          },
+          {
+            "stroke": "*",
+            "text": "giving"
+          },
+          {
+            "stroke": "*E",
+            "text": "to give"
+          },
+          {
+            "stroke": "A",
+            "text": "can give"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could give"
+          }
+        ]
+      },
+      {
+        "stroke": "STW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "uses"
+          },
+          {
+            "stroke": "-D",
+            "text": "used"
+          },
+          {
+            "stroke": "AE",
+            "text": "use"
+          },
+          {
+            "stroke": "*",
+            "text": "using"
+          },
+          {
+            "stroke": "*E",
+            "text": "to use"
+          },
+          {
+            "stroke": "A",
+            "text": "can use"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could use"
+          }
+        ]
+      },
+      {
+        "stroke": "WR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "works"
+          },
+          {
+            "stroke": "-D",
+            "text": "worked"
+          },
+          {
+            "stroke": "AE",
+            "text": "work"
+          },
+          {
+            "stroke": "*",
+            "text": "working"
+          },
+          {
+            "stroke": "*E",
+            "text": "to work"
+          },
+          {
+            "stroke": "A",
+            "text": "can work"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could work"
+          }
+        ]
+      },
+      {
+        "stroke": "STR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "stores"
+          },
+          {
+            "stroke": "-D",
+            "text": "stored"
+          },
+          {
+            "stroke": "AE",
+            "text": "store"
+          },
+          {
+            "stroke": "*",
+            "text": "storing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to store"
+          },
+          {
+            "stroke": "A",
+            "text": "can store"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could store"
+          }
+        ]
+      },
+      {
+        "stroke": "SKP",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "needs"
+          },
+          {
+            "stroke": "-D",
+            "text": "needed"
+          },
+          {
+            "stroke": "AE",
+            "text": "need"
+          },
+          {
+            "stroke": "*",
+            "text": "needing"
+          },
+          {
+            "stroke": "*E",
+            "text": "to need"
+          },
+          {
+            "stroke": "A",
+            "text": "can need"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could need"
+          }
+        ]
+      },
+      {
+        "stroke": "SKW",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "remembers"
+          },
+          {
+            "stroke": "-D",
+            "text": "remembered"
+          },
+          {
+            "stroke": "AE",
+            "text": "remember"
+          },
+          {
+            "stroke": "*",
+            "text": "remembering"
+          },
+          {
+            "stroke": "*E",
+            "text": "to remember"
+          },
+          {
+            "stroke": "A",
+            "text": "can remember"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could remember"
+          }
+        ]
+      },
+      {
+        "stroke": "SKH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "understands"
+          },
+          {
+            "stroke": "-D",
+            "text": "understood"
+          },
+          {
+            "stroke": "AE",
+            "text": "understand"
+          },
+          {
+            "stroke": "*",
+            "text": "understanding"
+          },
+          {
+            "stroke": "*E",
+            "text": "to understand"
+          },
+          {
+            "stroke": "A",
+            "text": "can understand"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could understand"
+          }
+        ]
+      },
+      {
+        "stroke": "TR",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "tries"
+          },
+          {
+            "stroke": "-D",
+            "text": "tried"
+          },
+          {
+            "stroke": "AE",
+            "text": "try"
+          },
+          {
+            "stroke": "*",
+            "text": "trying"
+          },
+          {
+            "stroke": "*E",
+            "text": "to try"
+          },
+          {
+            "stroke": "A",
+            "text": "can try"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could try"
+          }
+        ]
+      },
+      {
+        "stroke": "KP",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "expects"
+          },
+          {
+            "stroke": "-D",
+            "text": "expected"
+          },
+          {
+            "stroke": "AE",
+            "text": "expect"
+          },
+          {
+            "stroke": "*",
+            "text": "expecting"
+          },
+          {
+            "stroke": "*E",
+            "text": "to expect"
+          },
+          {
+            "stroke": "A",
+            "text": "can expect"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could expect"
+          }
+        ]
+      },
+      {
+        "stroke": "STKH",
+        "forms": [
+          {
+            "stroke": "",
+            "text": "reads"
+          },
+          {
+            "stroke": "-D",
+            "text": "read"
+          },
+          {
+            "stroke": "AE",
+            "text": "read"
+          },
+          {
+            "stroke": "*",
+            "text": "reading"
+          },
+          {
+            "stroke": "*E",
+            "text": "to read"
+          },
+          {
+            "stroke": "A",
+            "text": "can read"
+          },
+          {
+            "stroke": "A-D",
+            "text": "could read"
+          }
+        ]
+      }
+    ]
+  },
+  "final_verbs": {
+    "starters": [
+      {
+        "id": "empty",
+        "stroke": "",
+        "text": "",
+        "label": "no starter (modal or negative phrases)",
+        "agreement": "third_singular",
+        "requires_modal": true,
+        "allow_negative_without_modal": true,
+        "shared": false
+      },
+      {
+        "id": "i",
+        "stroke": "S",
+        "text": "I",
+        "agreement": "first_singular"
+      },
+      {
+        "id": "you",
+        "stroke": "KWH",
+        "text": "you",
+        "agreement": "plural"
+      },
+      {
+        "id": "he",
+        "stroke": "H",
+        "text": "he",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "she",
+        "stroke": "SH",
+        "text": "she",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "her",
+        "stroke": "KR",
+        "text": "her",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "him",
+        "stroke": "PH",
+        "text": "him",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "it",
+        "stroke": "P",
+        "text": "it",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "we",
+        "stroke": "W",
+        "text": "we",
+        "agreement": "plural"
+      },
+      {
+        "id": "they",
+        "stroke": "T",
+        "text": "they",
+        "agreement": "plural"
+      },
+      {
+        "id": "those",
+        "stroke": "STWHR",
+        "text": "those",
+        "agreement": "plural"
+      },
+      {
+        "id": "this",
+        "stroke": "TP",
+        "text": "this",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "that",
+        "stroke": "ST",
+        "text": "that",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "do_you",
+        "stroke": "STKR",
+        "text": "do you",
+        "agreement": "plural"
+      },
+      {
+        "id": "there_singular",
+        "stroke": "TK",
+        "text": "there",
+        "label": "there (singular)",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "there_plural",
+        "stroke": "TKW",
+        "text": "there",
+        "label": "there (plural)",
+        "agreement": "plural"
+      },
+      {
+        "id": "and",
+        "stroke": "SKP",
+        "text": "and",
+        "agreement": "plural"
+      },
+      {
+        "id": "who",
+        "stroke": "KW",
+        "text": "who",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "who_plural",
+        "stroke": "KWR",
+        "text": "who",
+        "label": "who (plural)",
+        "agreement": "plural"
+      },
+      {
+        "id": "what",
+        "stroke": "TW",
+        "text": "what",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "some",
+        "stroke": "SPH",
+        "text": "some",
+        "agreement": "plural"
+      },
+      {
+        "id": "someone",
+        "stroke": "SW",
+        "text": "someone",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "something",
+        "stroke": "SPW",
+        "text": "something",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "everyone",
+        "stroke": "KP",
+        "text": "everyone",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "everything",
+        "stroke": "KPW",
+        "text": "everything",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "nobody",
+        "stroke": "SKPR",
+        "text": "nobody",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "nothing",
+        "stroke": "SKPW",
+        "text": "nothing",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "with",
+        "stroke": "WH",
+        "text": "with",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "at",
+        "stroke": "STP",
+        "text": "at",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "off",
+        "stroke": "TKP",
+        "text": "off",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "kind",
+        "stroke": "TKPH",
+        "text": "kind",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "up",
+        "stroke": "PR",
+        "text": "up",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "can",
+        "stroke": "KH",
+        "text": "can",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "just",
+        "stroke": "SKWR",
+        "text": "just",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "all",
+        "stroke": "HR",
+        "text": "all",
+        "agreement": "plural"
+      },
+      {
+        "id": "if",
+        "stroke": "TPW",
+        "text": "if",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "in",
+        "stroke": "TPH",
+        "text": "in",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "only",
+        "stroke": "PHR",
+        "text": "only",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "but",
+        "stroke": "PW",
+        "text": "but",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "for",
+        "stroke": "TPR",
+        "text": "for",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "of",
+        "stroke": "SKW",
+        "text": "of",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "anything",
+        "stroke": "TKPWH",
+        "text": "anything",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "on",
+        "stroke": "TKPWHR",
+        "text": "on",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "as",
+        "stroke": "SR",
+        "text": "as",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "even",
+        "stroke": "SWR",
+        "text": "even",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "will",
+        "stroke": "WR",
+        "text": "will",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "not",
+        "stroke": "STPH",
+        "text": "not",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "or",
+        "stroke": "R",
+        "text": "or",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "so",
+        "stroke": "SWH",
+        "text": "so",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "when",
+        "stroke": "WHR",
+        "text": "when",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "then",
+        "stroke": "STH",
+        "text": "then",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "how",
+        "stroke": "SHR",
+        "text": "how",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "to",
+        "stroke": "TH",
+        "text": "to",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "from",
+        "stroke": "TPHR",
+        "text": "from",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "without",
+        "stroke": "PWH",
+        "text": "without",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "nor",
+        "stroke": "STPHR",
+        "text": "nor",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "because",
+        "stroke": "SPWH",
+        "text": "because",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "about",
+        "stroke": "TPWR",
+        "text": "about",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "yet",
+        "stroke": "TKWR",
+        "text": "yet",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "also",
+        "stroke": "SWHR",
+        "text": "also",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "such",
+        "stroke": "SKH",
+        "text": "such",
+        "agreement": "third_singular"
+      },
+      {
+        "id": "before",
+        "stroke": "TKPR",
+        "text": "before",
+        "agreement": "third_singular"
+      }
+    ],
+    "operators": [
+      {
+        "stroke": "",
+        "modal": "none",
+        "negative": false
+      },
+      {
+        "stroke": "*",
+        "modal": "none",
+        "negative": true
+      },
+      {
+        "stroke": "A",
+        "modal": "can",
+        "negative": false
+      },
+      {
+        "stroke": "A*",
+        "modal": "can",
+        "negative": true
+      },
+      {
+        "stroke": "O",
+        "modal": "should",
+        "negative": false
+      },
+      {
+        "stroke": "O*",
+        "modal": "should",
+        "negative": true
+      },
+      {
+        "stroke": "AO",
+        "modal": "will",
+        "negative": false
+      },
+      {
+        "stroke": "AO*",
+        "modal": "will",
+        "negative": true
+      }
+    ],
+    "structures": [
+      {
+        "stroke": "",
+        "kind": "simple"
+      },
+      {
+        "stroke": "E",
+        "kind": "progressive"
+      },
+      {
+        "stroke": "-F",
+        "kind": "perfect"
+      },
+      {
+        "stroke": "E-F",
+        "kind": "perfect_progressive"
+      }
+    ],
+    "verbs": [
+      {
+        "id": "be",
+        "base": "be",
+        "third": "is",
+        "past": "was",
+        "present_participle": "being",
+        "past_participle": "been"
+      },
+      {
+        "id": "have",
+        "base": "have",
+        "third": "has",
+        "past": "had",
+        "present_participle": "having",
+        "past_participle": "had"
+      },
+      {
+        "id": "do",
+        "base": "do",
+        "third": "does",
+        "past": "did",
+        "present_participle": "doing",
+        "past_participle": "done"
+      },
+      {
+        "id": "go",
+        "base": "go",
+        "third": "goes",
+        "past": "went",
+        "present_participle": "going",
+        "past_participle": "gone"
+      },
+      {
+        "id": "know",
+        "base": "know",
+        "third": "knows",
+        "past": "knew",
+        "present_participle": "knowing",
+        "past_participle": "known"
+      },
+      {
+        "id": "look",
+        "base": "look",
+        "third": "looks",
+        "past": "looked",
+        "present_participle": "looking",
+        "past_participle": "looked"
+      },
+      {
+        "id": "think",
+        "base": "think",
+        "third": "thinks",
+        "past": "thought",
+        "present_participle": "thinking",
+        "past_participle": "thought"
+      },
+      {
+        "id": "keep",
+        "base": "keep",
+        "third": "keeps",
+        "past": "kept",
+        "present_participle": "keeping",
+        "past_participle": "kept"
+      },
+      {
+        "id": "tell",
+        "base": "tell",
+        "third": "tells",
+        "past": "told",
+        "present_participle": "telling",
+        "past_participle": "told"
+      },
+      {
+        "id": "catch",
+        "base": "catch",
+        "third": "catches",
+        "past": "caught",
+        "present_participle": "catching",
+        "past_participle": "caught"
+      },
+      {
+        "id": "hold",
+        "base": "hold",
+        "third": "holds",
+        "past": "held",
+        "present_participle": "holding",
+        "past_participle": "held"
+      },
+      {
+        "id": "sell",
+        "base": "sell",
+        "third": "sells",
+        "past": "sold",
+        "present_participle": "selling",
+        "past_participle": "sold"
+      },
+      {
+        "id": "spell",
+        "base": "spell",
+        "third": "spells",
+        "past": "spelled",
+        "present_participle": "spelling",
+        "past_participle": "spelled"
+      },
+      {
+        "id": "pull",
+        "base": "pull",
+        "third": "pulls",
+        "past": "pulled",
+        "present_participle": "pulling",
+        "past_participle": "pulled"
+      },
+      {
+        "id": "pick",
+        "base": "pick",
+        "third": "picks",
+        "past": "picked",
+        "present_participle": "picking",
+        "past_participle": "picked"
+      },
+      {
+        "id": "want",
+        "base": "want",
+        "third": "wants",
+        "past": "wanted",
+        "present_participle": "wanting",
+        "past_participle": "wanted"
+      },
+      {
+        "id": "need",
+        "base": "need",
+        "third": "needs",
+        "past": "needed",
+        "present_participle": "needing",
+        "past_participle": "needed"
+      },
+      {
+        "id": "see",
+        "base": "see",
+        "third": "sees",
+        "past": "saw",
+        "present_participle": "seeing",
+        "past_participle": "seen"
+      },
+      {
+        "id": "say",
+        "base": "say",
+        "third": "says",
+        "past": "said",
+        "present_participle": "saying",
+        "past_participle": "said"
+      },
+      {
+        "id": "get",
+        "base": "get",
+        "third": "gets",
+        "past": "got",
+        "present_participle": "getting",
+        "past_participle": "gotten"
+      },
+      {
+        "id": "find",
+        "base": "find",
+        "third": "finds",
+        "past": "found",
+        "present_participle": "finding",
+        "past_participle": "found"
+      },
+      {
+        "id": "try",
+        "base": "try",
+        "third": "tries",
+        "past": "tried",
+        "present_participle": "trying",
+        "past_participle": "tried"
+      },
+      {
+        "id": "happen",
+        "base": "happen",
+        "third": "happens",
+        "past": "happened",
+        "present_participle": "happening",
+        "past_participle": "happened"
+      },
+      {
+        "id": "feel",
+        "base": "feel",
+        "third": "feels",
+        "past": "felt",
+        "present_participle": "feeling",
+        "past_participle": "felt"
+      },
+      {
+        "id": "come",
+        "base": "come",
+        "third": "comes",
+        "past": "came",
+        "present_participle": "coming",
+        "past_participle": "come"
+      },
+      {
+        "id": "believe",
+        "base": "believe",
+        "third": "believes",
+        "past": "believed",
+        "present_participle": "believing",
+        "past_participle": "believed"
+      },
+      {
+        "id": "become",
+        "base": "become",
+        "third": "becomes",
+        "past": "became",
+        "present_participle": "becoming",
+        "past_participle": "become"
+      },
+      {
+        "id": "run",
+        "base": "run",
+        "third": "runs",
+        "past": "ran",
+        "present_participle": "running",
+        "past_participle": "run"
+      },
+      {
+        "id": "make",
+        "base": "make",
+        "third": "makes",
+        "past": "made",
+        "present_participle": "making",
+        "past_participle": "made"
+      },
+      {
+        "id": "take",
+        "base": "take",
+        "third": "takes",
+        "past": "took",
+        "present_participle": "taking",
+        "past_participle": "taken"
+      },
+      {
+        "id": "give",
+        "base": "give",
+        "third": "gives",
+        "past": "gave",
+        "present_participle": "giving",
+        "past_participle": "given"
+      },
+      {
+        "id": "use",
+        "base": "use",
+        "third": "uses",
+        "past": "used",
+        "present_participle": "using",
+        "past_participle": "used"
+      },
+      {
+        "id": "work",
+        "base": "work",
+        "third": "works",
+        "past": "worked",
+        "present_participle": "working",
+        "past_participle": "worked"
+      },
+      {
+        "id": "store",
+        "base": "store",
+        "third": "stores",
+        "past": "stored",
+        "present_participle": "storing",
+        "past_participle": "stored"
+      },
+      {
+        "id": "remember",
+        "base": "remember",
+        "third": "remembers",
+        "past": "remembered",
+        "present_participle": "remembering",
+        "past_participle": "remembered"
+      },
+      {
+        "id": "understand",
+        "base": "understand",
+        "third": "understands",
+        "past": "understood",
+        "present_participle": "understanding",
+        "past_participle": "understood"
+      },
+      {
+        "id": "expect",
+        "base": "expect",
+        "third": "expects",
+        "past": "expected",
+        "present_participle": "expecting",
+        "past_participle": "expected"
+      },
+      {
+        "id": "ask",
+        "base": "ask",
+        "third": "asks",
+        "past": "asked",
+        "present_participle": "asking",
+        "past_participle": "asked"
+      }
+    ],
+    "enders": [
+      {
+        "stroke": "",
+        "past": false
+      },
+      {
+        "stroke": "-D",
+        "past": true
+      },
+      {
+        "stroke": "-B",
+        "verb": "be",
+        "past": false
+      },
+      {
+        "stroke": "-BD",
+        "verb": "be",
+        "past": true
+      },
+      {
+        "stroke": "-BT",
+        "verb": "be",
+        "suffix": "a",
+        "past": false
+      },
+      {
+        "stroke": "-BTD",
+        "verb": "be",
+        "suffix": "a",
+        "past": true
+      },
+      {
+        "stroke": "-T",
+        "verb": "have",
+        "past": false
+      },
+      {
+        "stroke": "-TD",
+        "verb": "have",
+        "past": true
+      },
+      {
+        "stroke": "-TZ",
+        "verb": "have",
+        "suffix": "a",
+        "past": false
+      },
+      {
+        "stroke": "-TDZ",
+        "verb": "have",
+        "suffix": "a",
+        "past": true
+      },
+      {
+        "stroke": "-TS",
+        "verb": "have",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-TSD",
+        "verb": "have",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-RP",
+        "verb": "do",
+        "past": false
+      },
+      {
+        "stroke": "-RPD",
+        "verb": "do",
+        "past": true
+      },
+      {
+        "stroke": "-RPT",
+        "verb": "do",
+        "suffix": "it",
+        "past": false
+      },
+      {
+        "stroke": "-RPTD",
+        "verb": "do",
+        "suffix": "it",
+        "past": true
+      },
+      {
+        "stroke": "-G",
+        "verb": "go",
+        "past": false
+      },
+      {
+        "stroke": "-GD",
+        "verb": "go",
+        "past": true
+      },
+      {
+        "stroke": "-GT",
+        "verb": "go",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-GTD",
+        "verb": "go",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-PB",
+        "verb": "know",
+        "past": false
+      },
+      {
+        "stroke": "-PBD",
+        "verb": "know",
+        "past": true
+      },
+      {
+        "stroke": "-PBT",
+        "verb": "know",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-PBTD",
+        "verb": "know",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-L",
+        "verb": "look",
+        "past": false
+      },
+      {
+        "stroke": "-LD",
+        "verb": "look",
+        "past": true
+      },
+      {
+        "stroke": "-PBG",
+        "verb": "think",
+        "past": false
+      },
+      {
+        "stroke": "-PBGD",
+        "verb": "think",
+        "past": true
+      },
+      {
+        "stroke": "-PBGT",
+        "verb": "think",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-PBGTD",
+        "verb": "think",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-RPBTS",
+        "verb": "keep",
+        "past": false
+      },
+      {
+        "stroke": "-RPBTSD",
+        "verb": "keep",
+        "past": true
+      },
+      {
+        "stroke": "-RLT",
+        "verb": "tell",
+        "past": false
+      },
+      {
+        "stroke": "-RLTD",
+        "verb": "tell",
+        "past": true
+      },
+      {
+        "stroke": "-RB",
+        "verb": "catch",
+        "past": false
+      },
+      {
+        "stroke": "-RBD",
+        "verb": "catch",
+        "past": true
+      },
+      {
+        "stroke": "-PBL",
+        "verb": "hold",
+        "past": false
+      },
+      {
+        "stroke": "-PBLD",
+        "verb": "hold",
+        "past": true
+      },
+      {
+        "stroke": "-LS",
+        "verb": "sell",
+        "past": false
+      },
+      {
+        "stroke": "-LSD",
+        "verb": "sell",
+        "past": true
+      },
+      {
+        "stroke": "-PLS",
+        "verb": "spell",
+        "past": false
+      },
+      {
+        "stroke": "-PLSD",
+        "verb": "spell",
+        "past": true
+      },
+      {
+        "stroke": "-PL",
+        "verb": "pull",
+        "past": false
+      },
+      {
+        "stroke": "-PLD",
+        "verb": "pull",
+        "past": true
+      },
+      {
+        "stroke": "-PG",
+        "verb": "pick",
+        "past": false
+      },
+      {
+        "stroke": "-PGD",
+        "verb": "pick",
+        "past": true
+      },
+      {
+        "stroke": "-P",
+        "verb": "want",
+        "past": false
+      },
+      {
+        "stroke": "-PD",
+        "verb": "want",
+        "past": true
+      },
+      {
+        "stroke": "-PT",
+        "verb": "want",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-PTD",
+        "verb": "want",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-RPG",
+        "verb": "need",
+        "past": false
+      },
+      {
+        "stroke": "-RPGD",
+        "verb": "need",
+        "past": true
+      },
+      {
+        "stroke": "-RPGT",
+        "verb": "need",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-RPGTD",
+        "verb": "need",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-S",
+        "verb": "see",
+        "past": false
+      },
+      {
+        "stroke": "-SD",
+        "verb": "see",
+        "past": true
+      },
+      {
+        "stroke": "-BGS",
+        "verb": "say",
+        "past": false
+      },
+      {
+        "stroke": "-BGSD",
+        "verb": "say",
+        "past": true
+      },
+      {
+        "stroke": "-BGTS",
+        "verb": "say",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-BGTSD",
+        "verb": "say",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-GS",
+        "verb": "get",
+        "past": false
+      },
+      {
+        "stroke": "-GSD",
+        "verb": "get",
+        "past": true
+      },
+      {
+        "stroke": "-GTS",
+        "verb": "get",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-GTSD",
+        "verb": "get",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-PBLG",
+        "verb": "find",
+        "past": false
+      },
+      {
+        "stroke": "-PBLGD",
+        "verb": "find",
+        "past": true
+      },
+      {
+        "stroke": "-PBLGT",
+        "verb": "find",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-PBLGTD",
+        "verb": "find",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-RT",
+        "verb": "try",
+        "past": false
+      },
+      {
+        "stroke": "-RTD",
+        "verb": "try",
+        "past": true
+      },
+      {
+        "stroke": "-RTS",
+        "verb": "try",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-RTSD",
+        "verb": "try",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-PZ",
+        "verb": "happen",
+        "past": false
+      },
+      {
+        "stroke": "-PDZ",
+        "verb": "happen",
+        "past": true
+      },
+      {
+        "stroke": "-LT",
+        "verb": "feel",
+        "past": false
+      },
+      {
+        "stroke": "-LTD",
+        "verb": "feel",
+        "past": true
+      },
+      {
+        "stroke": "-LTS",
+        "verb": "feel",
+        "suffix": "like",
+        "past": false
+      },
+      {
+        "stroke": "-LTSD",
+        "verb": "feel",
+        "suffix": "like",
+        "past": true
+      },
+      {
+        "stroke": "-BG",
+        "verb": "come",
+        "past": false
+      },
+      {
+        "stroke": "-BGD",
+        "verb": "come",
+        "past": true
+      },
+      {
+        "stroke": "-BGT",
+        "verb": "come",
+        "suffix": "to",
+        "past": false
+      },
+      {
+        "stroke": "-BGTD",
+        "verb": "come",
+        "suffix": "to",
+        "past": true
+      },
+      {
+        "stroke": "-BL",
+        "verb": "believe",
+        "past": false
+      },
+      {
+        "stroke": "-BLD",
+        "verb": "believe",
+        "past": true
+      },
+      {
+        "stroke": "-BLT",
+        "verb": "believe",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-BLTD",
+        "verb": "believe",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-RPBG",
+        "verb": "become",
+        "past": false
+      },
+      {
+        "stroke": "-RPBGD",
+        "verb": "become",
+        "past": true
+      },
+      {
+        "stroke": "-RPBGT",
+        "verb": "become",
+        "suffix": "a",
+        "past": false
+      },
+      {
+        "stroke": "-RPBGTD",
+        "verb": "become",
+        "suffix": "a",
+        "past": true
+      },
+      {
+        "stroke": "-R",
+        "verb": "run",
+        "past": false
+      },
+      {
+        "stroke": "-RD",
+        "verb": "run",
+        "past": true
+      },
+      {
+        "stroke": "-RPBL",
+        "verb": "make",
+        "past": false
+      },
+      {
+        "stroke": "-RPBLD",
+        "verb": "make",
+        "past": true
+      },
+      {
+        "stroke": "-RPBLT",
+        "verb": "make",
+        "suffix": "a",
+        "past": false
+      },
+      {
+        "stroke": "-RPBLTD",
+        "verb": "make",
+        "suffix": "a",
+        "past": true
+      },
+      {
+        "stroke": "-RBT",
+        "verb": "take",
+        "past": false
+      },
+      {
+        "stroke": "-RBTD",
+        "verb": "take",
+        "past": true
+      },
+      {
+        "stroke": "-GZ",
+        "verb": "give",
+        "past": false
+      },
+      {
+        "stroke": "-GDZ",
+        "verb": "give",
+        "past": true
+      },
+      {
+        "stroke": "-Z",
+        "verb": "use",
+        "past": false
+      },
+      {
+        "stroke": "-DZ",
+        "verb": "use",
+        "past": true
+      },
+      {
+        "stroke": "-RBG",
+        "verb": "work",
+        "past": false
+      },
+      {
+        "stroke": "-RBGD",
+        "verb": "work",
+        "past": true
+      },
+      {
+        "stroke": "-RBGT",
+        "verb": "work",
+        "suffix": "on",
+        "past": false
+      },
+      {
+        "stroke": "-RBGTD",
+        "verb": "work",
+        "suffix": "on",
+        "past": true
+      },
+      {
+        "stroke": "-RPS",
+        "verb": "store",
+        "past": false
+      },
+      {
+        "stroke": "-RPSD",
+        "verb": "store",
+        "past": true
+      },
+      {
+        "stroke": "-RPL",
+        "verb": "remember",
+        "past": false
+      },
+      {
+        "stroke": "-RPLD",
+        "verb": "remember",
+        "past": true
+      },
+      {
+        "stroke": "-RPLT",
+        "verb": "remember",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-RPLTD",
+        "verb": "remember",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-RPB",
+        "verb": "understand",
+        "past": false
+      },
+      {
+        "stroke": "-RPBD",
+        "verb": "understand",
+        "past": true
+      },
+      {
+        "stroke": "-RPBT",
+        "verb": "understand",
+        "suffix": "the",
+        "past": false
+      },
+      {
+        "stroke": "-RPBTD",
+        "verb": "understand",
+        "suffix": "the",
+        "past": true
+      },
+      {
+        "stroke": "-PGS",
+        "verb": "expect",
+        "past": false
+      },
+      {
+        "stroke": "-PGSD",
+        "verb": "expect",
+        "past": true
+      },
+      {
+        "stroke": "-PGTS",
+        "verb": "expect",
+        "suffix": "that",
+        "past": false
+      },
+      {
+        "stroke": "-PGTSD",
+        "verb": "expect",
+        "suffix": "that",
+        "past": true
+      },
+      {
+        "stroke": "-RBS",
+        "verb": "ask",
+        "past": false
+      },
+      {
+        "stroke": "-RBSD",
+        "verb": "ask",
+        "past": true
+      }
+    ]
+  },
+  "nonverbs": {
+    "tails": [
+      {
+        "id": "empty",
+        "stroke": "",
+        "text": ""
+      },
+      {
+        "id": "a",
+        "stroke": "-B",
+        "text": "a"
+      },
+      {
+        "id": "an",
+        "stroke": "-PB",
+        "text": "an"
+      },
+      {
+        "id": "in",
+        "stroke": "-PBS",
+        "text": "in"
+      },
+      {
+        "id": "like",
+        "stroke": "-BL",
+        "text": "like"
+      },
+      {
+        "id": "the",
+        "stroke": "-T",
+        "text": "the"
+      },
+      {
+        "id": "at",
+        "stroke": "-PT",
+        "text": "at"
+      },
+      {
+        "id": "but",
+        "stroke": "-BT",
+        "text": "but"
+      },
+      {
+        "id": "as",
+        "stroke": "-BZ",
+        "text": "as"
+      },
+      {
+        "id": "them",
+        "stroke": "-PLT",
+        "text": "them"
+      },
+      {
+        "id": "us",
+        "stroke": "-S",
+        "text": "us"
+      },
+      {
+        "id": "our",
+        "stroke": "-SZ",
+        "text": "our"
+      },
+      {
+        "id": "we",
+        "stroke": "OB",
+        "text": "we"
+      },
+      {
+        "id": "you",
+        "stroke": "-RP",
+        "text": "you"
+      },
+      {
+        "id": "they",
+        "stroke": "-TS",
+        "text": "they"
+      },
+      {
+        "id": "her",
+        "stroke": "-R",
+        "text": "her"
+      },
+      {
+        "id": "it",
+        "stroke": "-P",
+        "text": "it"
+      },
+      {
+        "id": "his",
+        "stroke": "-Z",
+        "text": "his"
+      },
+      {
+        "id": "that",
+        "stroke": "-RT",
+        "text": "that"
+      },
+      {
+        "id": "can",
+        "stroke": "-G",
+        "text": "can"
+      },
+      {
+        "id": "and",
+        "stroke": "-PBZ",
+        "text": "and"
+      },
+      {
+        "id": "if",
+        "stroke": "-FZ",
+        "text": "if"
+      },
+      {
+        "id": "of",
+        "stroke": "-F",
+        "text": "of"
+      },
+      {
+        "id": "of_the",
+        "stroke": "-FT",
+        "text": "of the"
+      },
+      {
+        "id": "of_us",
+        "stroke": "-FS",
+        "text": "of us"
+      },
+      {
+        "id": "off",
+        "stroke": "-FP",
+        "text": "off"
+      },
+      {
+        "id": "on",
+        "stroke": "OPB",
+        "text": "on"
+      },
+      {
+        "id": "for",
+        "stroke": "-FR",
+        "text": "for"
+      },
+      {
+        "id": "to",
+        "stroke": "O",
+        "text": "to"
+      },
+      {
+        "id": "or",
+        "stroke": "OR",
+        "text": "or"
+      },
+      {
+        "id": "only",
+        "stroke": "OPBL",
+        "text": "only"
+      },
+      {
+        "id": "also",
+        "stroke": "OLS",
+        "text": "also"
+      },
+      {
+        "id": "just",
+        "stroke": "-PBLG",
+        "text": "just"
+      },
+      {
+        "id": "still",
+        "stroke": "-LTS",
+        "text": "still"
+      },
+      {
+        "id": "often",
+        "stroke": "OFT",
+        "text": "often"
+      },
+      {
+        "id": "after",
+        "stroke": "-FRT",
+        "text": "after"
+      },
+      {
+        "id": "other",
+        "stroke": "ORT",
+        "text": "other"
+      },
+      {
+        "id": "onto",
+        "stroke": "OPBT",
+        "text": "onto"
+      },
+      {
+        "id": "unless",
+        "stroke": "-PBLS",
+        "text": "unless"
+      },
+      {
+        "id": "there",
+        "stroke": "-RGT",
+        "text": "there"
+      },
+      {
+        "id": "such",
+        "stroke": "-FPS",
+        "text": "such"
+      },
+      {
+        "id": "he",
+        "stroke": "-RPB",
+        "text": "he"
+      },
+      {
+        "id": "she",
+        "stroke": "-RB",
+        "text": "she"
+      },
+      {
+        "id": "him",
+        "stroke": "-RPBL",
+        "text": "him"
+      },
+      {
+        "id": "though",
+        "stroke": "-GT",
+        "text": "though"
+      },
+      {
+        "id": "then",
+        "stroke": "-FRPB",
+        "text": "then"
+      },
+      {
+        "id": "else",
+        "stroke": "-LS",
+        "text": "else"
+      },
+      {
+        "id": "something",
+        "stroke": "-PBLGTS",
+        "text": "something"
+      },
+      {
+        "id": "not",
+        "stroke": "-PBT",
+        "text": "not"
+      },
+      {
+        "id": "more",
+        "stroke": "-RPL",
+        "text": "more"
+      },
+      {
+        "id": "well",
+        "stroke": "-FL",
+        "text": "well"
+      },
+      {
+        "id": "much",
+        "stroke": "-FPBL",
+        "text": "much"
+      },
+      {
+        "id": "many",
+        "stroke": "-PBL",
+        "text": "many"
+      },
+      {
+        "id": "enough",
+        "stroke": "-FPB",
+        "text": "enough"
+      },
+      {
+        "id": "again",
+        "stroke": "-PBG",
+        "text": "again"
+      },
+      {
+        "id": "before",
+        "stroke": "-FRB",
+        "text": "before"
+      },
+      {
+        "id": "over",
+        "stroke": "OFR",
+        "text": "over"
+      },
+      {
+        "id": "from",
+        "stroke": "-FRPL",
+        "text": "from"
+      },
+      {
+        "id": "some",
+        "stroke": "-PLS",
+        "text": "some"
+      },
+      {
+        "id": "good",
+        "stroke": "-GZ",
+        "text": "good"
+      },
+      {
+        "id": "really",
+        "stroke": "-RL",
+        "text": "really"
+      },
+      {
+        "id": "back",
+        "stroke": "-BG",
+        "text": "back"
+      },
+      {
+        "id": "right",
+        "stroke": "-RTS",
+        "text": "right"
+      },
+      {
+        "id": "less",
+        "stroke": "-LZ",
+        "text": "less"
+      },
+      {
+        "id": "up",
+        "stroke": "-RPG",
+        "text": "up"
+      },
+      {
+        "id": "up_to",
+        "stroke": "ORPG",
+        "text": "up to"
+      },
+      {
+        "id": "up_the",
+        "stroke": "-RPGT",
+        "text": "up the"
+      },
+      {
+        "id": "out",
+        "stroke": "OTS",
+        "text": "out"
+      },
+      {
+        "id": "with",
+        "stroke": "-RBG",
+        "text": "with"
+      },
+      {
+        "id": "your",
+        "stroke": "-RZ",
+        "text": "your"
+      },
+      {
+        "id": "its",
+        "stroke": "-PZ",
+        "text": "its"
+      },
+      {
+        "id": "my",
+        "stroke": "-PLZ",
+        "text": "my"
+      },
+      {
+        "id": "myself",
+        "stroke": "-PLSZ",
+        "text": "myself"
+      },
+      {
+        "id": "me",
+        "stroke": "-PL",
+        "text": "me"
+      },
+      {
+        "id": "all",
+        "stroke": "-L",
+        "text": "all"
+      },
+      {
+        "id": "all_the",
+        "stroke": "-LT",
+        "text": "all the"
+      },
+      {
+        "id": "one",
+        "stroke": "-PBTS",
+        "text": "one"
+      },
+      {
+        "id": "who",
+        "stroke": "-RPLG",
+        "text": "who"
+      },
+      {
+        "id": "what",
+        "stroke": "-BLG",
+        "text": "what"
+      },
+      {
+        "id": "when",
+        "stroke": "-PBGS",
+        "text": "when"
+      },
+      {
+        "id": "where",
+        "stroke": "-RLG",
+        "text": "where"
+      },
+      {
+        "id": "why",
+        "stroke": "-BGT",
+        "text": "why"
+      },
+      {
+        "id": "how",
+        "stroke": "-PLG",
+        "text": "how"
+      },
+      {
+        "id": "this",
+        "stroke": "-FTS",
+        "text": "this"
+      },
+      {
+        "id": "these",
+        "stroke": "-FSZ",
+        "text": "these"
+      },
+      {
+        "id": "those",
+        "stroke": "-FTZ",
+        "text": "those"
+      },
+      {
+        "id": "going_to",
+        "stroke": "-GTS",
+        "text": "going to"
+      },
+      {
+        "id": "will",
+        "stroke": "-RBL",
+        "text": "will"
+      }
+    ],
+    "prefixes": [
+      {
+        "stroke": "S",
+        "text": "I"
+      },
+      {
+        "stroke": "KWH",
+        "text": "you"
+      },
+      {
+        "stroke": "H",
+        "text": "he"
+      },
+      {
+        "stroke": "SH",
+        "text": "she"
+      },
+      {
+        "stroke": "KR",
+        "text": "her"
+      },
+      {
+        "stroke": "PH",
+        "text": "him"
+      },
+      {
+        "stroke": "P",
+        "text": "it"
+      },
+      {
+        "stroke": "W",
+        "text": "we"
+      },
+      {
+        "stroke": "T",
+        "text": "they"
+      },
+      {
+        "stroke": "STWHR",
+        "text": "those"
+      },
+      {
+        "stroke": "TP",
+        "text": "this"
+      },
+      {
+        "stroke": "ST",
+        "text": "that"
+      },
+      {
+        "stroke": "STKR",
+        "text": "do you"
+      },
+      {
+        "stroke": "TK",
+        "text": "there"
+      },
+      {
+        "stroke": "TKW",
+        "text": "there"
+      },
+      {
+        "stroke": "SKP",
+        "text": "and"
+      },
+      {
+        "stroke": "KW",
+        "text": "who"
+      },
+      {
+        "stroke": "KWR",
+        "text": "who"
+      },
+      {
+        "stroke": "TW",
+        "text": "what"
+      },
+      {
+        "stroke": "SPH",
+        "text": "some"
+      },
+      {
+        "stroke": "SW",
+        "text": "someone"
+      },
+      {
+        "stroke": "SPW",
+        "text": "something"
+      },
+      {
+        "stroke": "KP",
+        "text": "everyone"
+      },
+      {
+        "stroke": "KPW",
+        "text": "everything"
+      },
+      {
+        "stroke": "SKPR",
+        "text": "nobody"
+      },
+      {
+        "stroke": "SKPW",
+        "text": "nothing"
+      },
+      {
+        "stroke": "WH",
+        "text": "with"
+      },
+      {
+        "stroke": "STP",
+        "text": "at"
+      },
+      {
+        "stroke": "TKP",
+        "text": "off"
+      },
+      {
+        "stroke": "TKPH",
+        "text": "kind"
+      },
+      {
+        "stroke": "PR",
+        "text": "up"
+      },
+      {
+        "stroke": "KH",
+        "text": "can"
+      },
+      {
+        "stroke": "SKWR",
+        "text": "just"
+      },
+      {
+        "stroke": "HR",
+        "text": "all"
+      },
+      {
+        "stroke": "TPW",
+        "text": "if"
+      },
+      {
+        "stroke": "TPH",
+        "text": "in"
+      },
+      {
+        "stroke": "PHR",
+        "text": "only"
+      },
+      {
+        "stroke": "PW",
+        "text": "but"
+      },
+      {
+        "stroke": "TPR",
+        "text": "for"
+      },
+      {
+        "stroke": "SKW",
+        "text": "of"
+      },
+      {
+        "stroke": "TKPWH",
+        "text": "anything"
+      },
+      {
+        "stroke": "TKPWHR",
+        "text": "on"
+      },
+      {
+        "stroke": "SR",
+        "text": "as"
+      },
+      {
+        "stroke": "SWR",
+        "text": "even"
+      },
+      {
+        "stroke": "WR",
+        "text": "will"
+      },
+      {
+        "stroke": "STPH",
+        "text": "not"
+      },
+      {
+        "stroke": "R",
+        "text": "or"
+      },
+      {
+        "stroke": "SWH",
+        "text": "so"
+      },
+      {
+        "stroke": "WHR",
+        "text": "when"
+      },
+      {
+        "stroke": "STH",
+        "text": "then"
+      },
+      {
+        "stroke": "SHR",
+        "text": "how"
+      },
+      {
+        "stroke": "TH",
+        "text": "to"
+      },
+      {
+        "stroke": "TPHR",
+        "text": "from"
+      },
+      {
+        "stroke": "PWH",
+        "text": "without"
+      },
+      {
+        "stroke": "STPHR",
+        "text": "nor"
+      },
+      {
+        "stroke": "SPWH",
+        "text": "because"
+      },
+      {
+        "stroke": "TPWR",
+        "text": "about"
+      },
+      {
+        "stroke": "TKWR",
+        "text": "yet"
+      },
+      {
+        "stroke": "SWHR",
+        "text": "also"
+      },
+      {
+        "stroke": "SKH",
+        "text": "such"
+      },
+      {
+        "stroke": "TKPR",
+        "text": "before"
+      }
+    ]
+  }
+}

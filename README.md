@@ -54,6 +54,10 @@ combining parts of a stroke. Lapwing normally translates `PW-T` as “about the�
 Start Stoin with `--phrase-key F13` and hold F13 while writing the same stroke
 to get “is the”. A foot pedal programmed to send F13 works too.
 
+You can also [try the TW and SK phrase rules](tools/phrase-search/TW.md)
+with Phoenix. Run `make tw` to generate a separate dictionary from Stoin's
+original grammar. Your default configuration stays in place.
+
 ## Practice and dictionary tools
 
 - With Go installed, run `make srs-web` and open [http://127.0.0.1:8080](http://127.0.0.1:8080)
