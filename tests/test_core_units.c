@@ -162,7 +162,7 @@ bool test_core_units(void)
         "explicit FV verb suggestion exists",
         phrasing_find_translation_outline(
             production_phrasing,
-            "she was",
+            "she is",
             NULL,
             1,
             &suggestion_namespace,
@@ -172,8 +172,8 @@ bool test_core_units(void)
     );
     ok = ok && expect_string(
         "explicit FV verb wins over implicit structure",
-        suggestion_outline,
-        "SKUBD"
+        suggestion_outline + strspn(suggestion_outline, "STKPWHR"),
+        "UB"
     );
     ok = ok && expect_size(
         "starterless modal suggestion exists",

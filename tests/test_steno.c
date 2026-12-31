@@ -217,6 +217,23 @@ int main(void)
     ok = ok && stroke_string_to_bits("STPH", &dictionary_toggle_bits);
     ok = ok && stroke_string_to_bits("PW-B", &phrase_is_a_bits);
 
+    // Use the fixture's starters for FV grammar checks so they survive layout changes.
+    ok = ok && expect_phrase_stroke_output(
+        &steno, &config, &output, "U marker selects FV", "SKWHRU-B", "she is");
+
+    ok = ok && reset_test_steno(&steno, &config);
+    clear_test_output(&output);
+    steno_set_phrase_active(steno, true);
+    ok = ok && handle_test_stroke(steno, "KWHR*U");
+    ok = ok && handle_test_stroke(steno, "KWHR*U-D");
+    steno_set_phrase_active(steno, false);
+    ok = ok && expect_string(
+        "auxiliary-only do negatives",
+        output.text,
+        "he does not he did not");
+
+    ok = ok && expect_phrase_stroke_output(
+        &steno, &config, &output, "active FV long form", "KWHR*U-GD", "he did not go");
 
     config.phrasing_path = "phrasing.json";
     ok = ok && reset_test_steno(&steno, &config);
@@ -313,13 +330,6 @@ int main(void)
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
     steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "SKU-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("U marker selects FV", output.text, "she is");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
     ok = ok && handle_test_stroke(steno, "AOUB");
     ok = ok && handle_test_stroke(steno, "AUB");
     ok = ok && handle_test_stroke(steno, "OUG");
@@ -368,24 +378,6 @@ int main(void)
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
     steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "K*U");
-    ok = ok && handle_test_stroke(steno, "K*U-D");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "auxiliary-only do negatives",
-        output.text,
-        "he does not he did not");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "K*U-SD");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("active FV long form", output.text, "he did not see");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
     ok = ok && handle_nonverb_phrase_test_stroke(steno, "WH-B");
     steno_set_phrase_active(steno, false);
     ok = ok && expect_string("E marker selects NV", output.text, "with a");
@@ -393,21 +385,15 @@ int main(void)
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
     steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "SK-B");
+    ok = ok && handle_test_stroke(steno, "STPH-B");
+    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-B");
     steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("same chord has IV meaning", output.text, "asks a");
+    ok = ok && expect_string("E marker switches the same chord from IV to NV", output.text, "puts a not a");
 
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
     steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SK-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("same chord has NV meaning", output.text, "she a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SHOPB");
+    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOPB");
     ok = ok && handle_nonverb_phrase_test_stroke(steno, "TPH-R");
     ok = ok && handle_nonverb_phrase_test_stroke(steno, "TPH-Z");
     ok = ok && handle_nonverb_phrase_test_stroke(steno, "TPH-PB");
@@ -416,7 +402,7 @@ int main(void)
     ok = ok && expect_string(
         "mnemonic NV in only and on phrases",
         output.text,
-        "so on in her in his in an only");
+        "not on in her in his in an only");
 
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
