@@ -168,9 +168,9 @@ with a short hum. Both can be active together. See the
 | Starter | Text | Agreement |
 | --- | --- | --- |
 | S | I | first_singular |
-| H | you | plural |
-| K | he | third_singular |
-| SK | she | third_singular |
+| KWH | you | plural |
+| H | he | third_singular |
+| SH | she | third_singular |
 | KR | her | third_singular |
 | PH | him | third_singular |
 | P | it | third_singular |
@@ -214,7 +214,7 @@ with a short hum. Both can be active together. See the
 | WR | will | third_singular |
 | STPH | not | third_singular |
 | R | or | third_singular |
-| SH | so | third_singular |
+| SWH | so | third_singular |
 | WHR | when | third_singular |
 | STH | then | third_singular |
 | SHR | how | third_singular |

@@ -1885,19 +1885,19 @@
       },
       {
         "id": "you",
-        "stroke": "H",
+        "stroke": "KWH",
         "text": "you",
         "agreement": "plural"
       },
       {
         "id": "he",
-        "stroke": "K",
+        "stroke": "H",
         "text": "he",
         "agreement": "third_singular"
       },
       {
         "id": "she",
-        "stroke": "SK",
+        "stroke": "SH",
         "text": "she",
         "agreement": "third_singular"
       },
@@ -2164,7 +2164,7 @@
       },
       {
         "id": "so",
-        "stroke": "SH",
+        "stroke": "SWH",
         "text": "so",
         "agreement": "third_singular"
       },
@@ -3717,15 +3717,15 @@
         "text": "I"
       },
       {
-        "stroke": "H",
+        "stroke": "KWH",
         "text": "you"
       },
       {
-        "stroke": "K",
+        "stroke": "H",
         "text": "he"
       },
       {
-        "stroke": "SK",
+        "stroke": "SH",
         "text": "she"
       },
       {
@@ -3901,7 +3901,7 @@
         "text": "or"
       },
       {
-        "stroke": "SH",
+        "stroke": "SWH",
         "text": "so"
       },
       {
