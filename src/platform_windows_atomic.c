@@ -3,6 +3,16 @@
 #include <stdlib.h>
 #include <windows.h>
 
+uint64_t platform_atomic_load_u64(uint64_t *value)
+{
+    return (uint64_t)InterlockedCompareExchange64((volatile LONG64 *)value, 0, 0);
+}
+
+uint64_t platform_atomic_exchange_u64(uint64_t *value, uint64_t replacement)
+{
+    return (uint64_t)InterlockedExchange64((volatile LONG64 *)value, (LONG64)replacement);
+}
+
 struct Platform_Atomic_Bool {
     volatile LONG value;
 };

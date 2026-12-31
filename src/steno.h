@@ -2,6 +2,7 @@
 #define STENO_H
 
 #include "platform.h"
+#include "phrase_keys.h"
 #include "phrasing.h"
 
 #include <stdbool.h>
@@ -38,6 +39,7 @@ typedef struct Steno_Config {
     size_t dictionary_path_count;
     const char *word_list_path;
     const char *phrasing_path;
+    Phrase_Pulse *phrase_pulse;
     Send_Text_Fn send_text;
     Delete_Text_Fn delete_text;
     Send_Key_Combination_Fn send_key_combination;

@@ -34,8 +34,11 @@ COMMON_SOURCES := \
 	src/format.c \
 	src/gemini_pr.c \
 	src/keymap.c \
+	src/mic_detector.c \
+	src/mic_profile.c \
 	src/orthography.c \
 	src/phrase_keys.c \
+	src/phrase_mic.c \
 	src/phrasing.c \
 	src/phrasing_json.c \
 	src/raw_serial.c \
@@ -63,6 +66,10 @@ VENDOR_SOURCES := \
 
 ifeq ($(PLATFORM),macos)
 PLATFORM_LDFLAGS += -framework ApplicationServices -framework CoreFoundation
+PLATFORM_LDFLAGS += -framework AVFoundation -framework Foundation -framework AudioToolbox -framework CoreAudio
+APP_METADATA := src/platform_macos_info.plist
+APP_LDFLAGS := -Wl,-sectcreate,__TEXT,__info_plist,$(APP_METADATA)
+OBJC_SOURCES := src/platform_macos_mic.m
 PLATFORM_SOURCES := \
 	src/platform_macos.c \
 	src/platform_macos_file_watcher.c \
@@ -71,17 +78,24 @@ PLATFORM_SOURCES := \
 	src/platform_posix_serial.c
 else ifeq ($(PLATFORM),linux)
 PLATFORM_CFLAGS += -D_DEFAULT_SOURCE
+PLATFORM_LDFLAGS += -lm
+ifneq ($(shell pkg-config --exists alsa 2>/dev/null && echo yes),)
+PLATFORM_CFLAGS += -DSTOIN_HAS_ALSA $(shell pkg-config --cflags alsa) -pthread
+PLATFORM_LDFLAGS += $(shell pkg-config --libs alsa) -pthread
+endif
 PLATFORM_SOURCES := \
 	src/platform_linux.c \
+	src/platform_linux_mic.c \
 	src/platform_linux_file_watcher.c \
 	src/platform_linux_output.c \
 	src/platform_posix_atomic.c \
 	src/platform_posix_serial.c
 else ifeq ($(PLATFORM),windows)
 PLATFORM_CFLAGS += -D_WIN32_WINNT=0x0601
-PLATFORM_LDFLAGS += -luser32 -lsetupapi -ladvapi32
+PLATFORM_LDFLAGS += -luser32 -lsetupapi -ladvapi32 -lwinmm
 PLATFORM_SOURCES := \
 	src/platform_windows.c \
+	src/platform_windows_mic.c \
 	src/platform_windows_file_watcher.c \
 	src/platform_windows_output.c \
 	src/platform_windows_atomic.c \
@@ -104,15 +118,17 @@ PHRASE_SUGGESTIONS := $(BUILD_DIR)/phrasing_suggestions$(EXE_EXT)
 
 CORE_SOURCES := $(COMMON_SOURCES) $(PLATFORM_SOURCES)
 CORE_OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(CORE_SOURCES)) \
+	$(patsubst src/%.m,$(BUILD_DIR)/%.o,$(OBJC_SOURCES)) \
 	$(patsubst third_party/%.c,$(BUILD_DIR)/third_party/%.o,$(VENDOR_SOURCES))
 APP_OBJECTS := $(BUILD_DIR)/main.o $(CORE_OBJECTS)
 TEST_SOURCES := $(wildcard tests/test_*.c)
 TEST_OBJECTS := $(patsubst tests/%.c,$(BUILD_DIR)/%.o,$(TEST_SOURCES)) $(CORE_OBJECTS)
 RELEASE_CORE_OBJECTS := $(patsubst src/%.c,$(RELEASE_DIR)/%.o,$(CORE_SOURCES)) \
+	$(patsubst src/%.m,$(RELEASE_DIR)/%.o,$(OBJC_SOURCES)) \
 	$(patsubst third_party/%.c,$(RELEASE_DIR)/third_party/%.o,$(VENDOR_SOURCES))
 RELEASE_APP_OBJECTS := $(RELEASE_DIR)/main.o $(RELEASE_CORE_OBJECTS)
 
-.PHONY: all clean linux macos release run srs-web test test-trainer windows
+.PHONY: all clean linux macos mic-test release run srs-web test test-trainer windows
 
 all: $(TARGET)
 
@@ -127,11 +143,11 @@ windows:
 
 release: $(RELEASE_TARGET)
 
-$(TARGET): $(APP_OBJECTS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(APP_OBJECTS) $(LDFLAGS) -o $@
+$(TARGET): $(APP_OBJECTS) $(APP_METADATA) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(APP_OBJECTS) $(LDFLAGS) $(APP_LDFLAGS) -o $@
 
-$(RELEASE_TARGET): $(RELEASE_APP_OBJECTS) | $(RELEASE_DIR)
-	$(CC) $(RELEASE_CFLAGS) $(RELEASE_APP_OBJECTS) $(LDFLAGS) -o $@
+$(RELEASE_TARGET): $(RELEASE_APP_OBJECTS) $(APP_METADATA) | $(RELEASE_DIR)
+	$(CC) $(RELEASE_CFLAGS) $(RELEASE_APP_OBJECTS) $(LDFLAGS) $(APP_LDFLAGS) -o $@
 
 $(TEST_TARGET): $(TEST_OBJECTS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_OBJECTS) $(LDFLAGS) -o $@
@@ -157,6 +173,12 @@ $(BUILD_DIR)/%.o: src/%.c src/*.h | $(BUILD_DIR)
 $(RELEASE_DIR)/%.o: src/%.c src/*.h | $(RELEASE_DIR)
 	$(CC) $(RELEASE_CFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/%.o: src/%.m src/*.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -fobjc-arc -c $< -o $@
+
+$(RELEASE_DIR)/%.o: src/%.m src/*.h | $(RELEASE_DIR)
+	$(CC) $(RELEASE_CFLAGS) -fobjc-arc -c $< -o $@
+
 $(BUILD_DIR)/third_party/cjson/%.o: third_party/cjson/%.c third_party/cjson/%.h | $(BUILD_DIR)/third_party/cjson
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -172,10 +194,14 @@ run: $(TARGET)
 srs-web:
 	go run ./cmd/stoin-srs-web
 
+mic-test:
+	python3 -m http.server 8765 --bind 127.0.0.1 --directory tools/mic-test
+
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 	go test ./...
 	@if command -v node >/dev/null 2>&1; then $(MAKE) test-trainer; else echo "Skipping trainer tests (Node.js not found)"; fi
+	@if command -v node >/dev/null 2>&1; then node tests/mic_detector.mjs; else echo "Skipping mic tests (Node.js not found)"; fi
 
 test-trainer: $(PHRASE_SUGGESTIONS)
 	node tests/phrasing_trainer.js ./$(PHRASE_SUGGESTIONS)

@@ -239,6 +239,7 @@ Steno *steno_create(const Steno_Config *config)
 
     steno->enabled = true;
     steno->session_active = true;
+    steno->phrase_pulse = config->phrase_pulse;
     steno->send_text = config->send_text;
     steno->delete_text = config->delete_text;
     steno->send_key_combination = config->send_key_combination;
@@ -309,6 +310,18 @@ void steno_destroy(Steno *steno)
     free(steno);
 }
 
+static bool complete_stroke(Steno *steno, Stroke_Input stroke)
+{
+    // Consume a coincident sound even if the pedal already marked the stroke.
+    if (stroke.bits && steno->phrase_pulse
+        && phrase_pulse_take(steno->phrase_pulse, platform_monotonic_ms())) {
+        stroke.phrase_active = true;
+    }
+    const bool ok = steno_translate_stroke_input(steno, stroke);
+    clear_pending_phrase(steno);
+    return ok;
+}
+
 bool steno_handle_event(Steno *steno, const Input_Event *event)
 {
     if (steno == NULL || event == NULL) {
@@ -332,6 +345,9 @@ bool steno_handle_event(Steno *steno, const Input_Event *event)
     if (toggle_event) {
         if (event->is_down && !steno->toggle_esc_down) {
             steno->enabled = !steno->enabled;
+            if (steno->phrase_pulse != NULL) {
+                phrase_pulse_arm(steno->phrase_pulse, 0);
+            }
             reset_chord(steno);
             fprintf(stderr, "stoin: steno capture %s\n", steno->enabled ? "enabled" : "disabled");
         }
@@ -370,8 +386,7 @@ bool steno_handle_event(Steno *steno, const Input_Event *event)
             .bits = steno->chord_bits,
             .phrase_active = steno->chord_phrase_active,
         };
-        (void)steno_translate_stroke_input(steno, stroke);
-        clear_pending_phrase(steno);
+        (void)complete_stroke(steno, stroke);
         reset_chord(steno);
     }
     return true;
@@ -388,9 +403,7 @@ bool steno_handle_stroke(Steno *steno, Stroke_Input stroke)
     if (!stroke.phrase_active) {
         stroke.phrase_active = current_or_pending_phrase_active(steno);
     }
-    const bool ok = steno_translate_stroke_input(steno, stroke);
-    clear_pending_phrase(steno);
-    return ok;
+    return complete_stroke(steno, stroke);
 }
 
 bool steno_handle_stroke_bits(Steno *steno, uint64_t bits)
@@ -426,6 +439,9 @@ void steno_set_session_active(Steno *steno, bool active)
     }
 
     steno->session_active = active;
+    if (steno->phrase_pulse != NULL) {
+        phrase_pulse_arm(steno->phrase_pulse, 0);
+    }
     reset_chord(steno);
     steno->toggle_esc_down = false;
     steno->control_down = false;

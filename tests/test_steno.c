@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 bool test_core_units(void);
+bool test_mic(void);
 bool test_dictionary_runtime(void);
 
 int main(void)
@@ -17,6 +18,7 @@ int main(void)
     bool ok = true;
 
     ok = ok && test_core_units();
+    ok = ok && test_mic();
     ok = ok && test_dictionary_runtime();
 
     Steno *steno = steno_create(&config);

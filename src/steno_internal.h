@@ -37,6 +37,7 @@ struct Steno {
     bool command_down;
     bool phrase_down;
     bool phrase_pending;
+    Phrase_Pulse *phrase_pulse;
     Case_Mode case_mode;
     Case_Mode next_case;
     Spacing_State spacing;
