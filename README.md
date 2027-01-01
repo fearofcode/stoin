@@ -49,14 +49,11 @@ Put your own entries in [stoin-custom.json](stoin-custom.json). It loads last in
 [stoin-config.json](stoin-config.json), so your entries take precedence over
 Lapwing's. Stoin reloads dictionaries when you save them.
 
-The [phrase layer](docs/phrasing-reference.md) lets you build phrases by
-combining parts of a stroke. Lapwing normally translates `PW-T` as “about the”.
-Start Stoin with `--phrase-key F13` and hold F13 while writing the same stroke
-to get “is the”. A foot pedal programmed to send F13 works too.
-
-You can also [try the TW and SK phrase rules](tools/phrase-search/TW.md)
-with Phoenix. Run `make tw` to generate a separate dictionary from Stoin's
-original grammar. Your default configuration stays in place.
+[One-stroke phrasing](docs/phrasing-reference.md) works out of the box.
+Write `TWHB` for “have a”, `TWHBS` for “has a” and `TWHBD` for “had a”.
+The [chord guide](tools/phrase-search/TW.md) covers starters, verb forms and
+endings. To pair the same rules with your own word dictionary, see
+[using Phoenix](docs/phrasing-reference.md#using-phoenix).
 
 ## Practice and dictionary tools
 
@@ -64,5 +61,7 @@ original grammar. Your default configuration stays in place.
   for [phrasing drills and spaced repetition](docs/stoin-srs-web.md).
 - [stoin-dict-augment](cmd/stoin-dict-augment/README.md) generates a separate
   dictionary of shorter outlines and checks them for conflicts.
+- [Phrase search](tools/phrase-search/README.md) is an offline experiment
+  for comparing final-verb layouts.
 
 [License](LICENSE.txt) · [Third-party notices](NOTICE.md)

@@ -39,30 +39,12 @@ sudo chown "$USER":stoin /dev/uinput
 sudo chmod 660 /dev/uinput
 ```
 
-TX Bolt and Gemini PR input without phrase keys only need serial access plus `/dev/uinput` output access.
+TX Bolt and Gemini PR input only need serial access plus `/dev/uinput` output access.
 
-## Optional microphone input
+## Keyboard capture
 
-The build enables microphone support when `pkg-config` can find the ALSA
-development files. On Debian or Ubuntu the packages are `pkg-config` and
-`libasound2-dev`. Run `make -B` if you installed these after building.
-Stoin still builds without them.
-
-Select the headset as the default ALSA input, then try
-`./build/linux/stoin --test-mic`. Add `--phrase-mic` to your usual command
-to enable [microphone phrase triggers](mic-test.md).
-
-## Keyboard capture and phrase keys
-
-The `--input qwerty` mode and `--phrase-key` options need read/grab access to physical keyboard event devices under `/dev/input/event*`. This is separate from `/dev/uinput`.
-
-For example, these options make both F13 and F14 activate the phrase layer:
-
-```sh
-stoin --phrase-key F13 --phrase-key F14
-```
-
-`--phrase-key` is repeatable, so either pedal can activate the same phrase layer.
+The `--input qwerty` mode needs permission to read and grab physical keyboard
+event devices under `/dev/input/event*`. This is separate from `/dev/uinput`.
 
 Warning: access to keyboard event devices lets a process read raw keyboard input. Only grant this to a group whose members you trust.
 

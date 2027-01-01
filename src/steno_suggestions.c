@@ -133,43 +133,12 @@ static bool brevity_suggestions_enabled(const Steno *steno)
     return steno != NULL && (steno->print_suggestions || steno->suggestion_log_file != NULL);
 }
 
-static const char *suggestion_source_name(Phrase_Namespace namespace)
-{
-    switch (namespace) {
-    case PHRASE_NAMESPACE_INITIAL_VERB:
-        return "initial verb";
-    case PHRASE_NAMESPACE_FINAL_VERB:
-        return "final verb";
-    case PHRASE_NAMESPACE_NONVERB:
-        return "non verb";
-    case PHRASE_NAMESPACE_NONE:
-    default:
-        return "dictionary";
-    }
-}
-
-static const char *suggestion_source_id(Phrase_Namespace namespace)
-{
-    switch (namespace) {
-    case PHRASE_NAMESPACE_INITIAL_VERB:
-        return "initial_verb";
-    case PHRASE_NAMESPACE_FINAL_VERB:
-        return "final_verb";
-    case PHRASE_NAMESPACE_NONVERB:
-        return "non_verb";
-    case PHRASE_NAMESPACE_NONE:
-    default:
-        return "dictionary";
-    }
-}
-
 static void log_brevity_suggestion(
     Steno *steno,
     const char *suggested_outline,
     const char *typed_outline,
     const char *text,
-    size_t typed_stroke_count,
-    Phrase_Namespace source
+    size_t typed_stroke_count
 )
 {
     if (steno == NULL || steno->suggestion_log_file == NULL) {
@@ -191,7 +160,7 @@ static void log_brevity_suggestion(
         && cJSON_AddStringToObject(root, "suggested_outline", suggested_outline) != NULL
         && cJSON_AddStringToObject(root, "typed_outline", typed_outline) != NULL
         && cJSON_AddStringToObject(root, "text", text) != NULL
-        && cJSON_AddStringToObject(root, "source", suggestion_source_id(source)) != NULL
+        && cJSON_AddStringToObject(root, "source", "dictionary") != NULL
         && cJSON_AddNumberToObject(root, "typed_strokes", (double)typed_stroke_count) != NULL
         && cJSON_AddNumberToObject(root, "suggested_strokes", (double)suggested_stroke_count) != NULL
         && cJSON_AddNumberToObject(root, "saved_strokes", (double)saved_strokes) != NULL;
@@ -260,25 +229,7 @@ void steno_maybe_emit_brevity_suggestion(Steno *steno)
         };
 
         char suggested_outline[BREVITY_BUFFER_BYTES] = {0};
-        Phrase_Namespace source = PHRASE_NAMESPACE_NONE;
         const char *suggestion_text = NULL;
-        for (size_t i = 0; i < sizeof(lookup_texts) / sizeof(lookup_texts[0]); ++i) {
-            if (lookup_texts[i] == NULL) {
-                continue;
-            }
-            if (phrasing_find_translation_outline(
-                    steno->phrasing,
-                    lookup_texts[i],
-                    typed_outline.data,
-                    typed_stroke_count - 1,
-                    &source,
-                    suggested_outline,
-                    sizeof(suggested_outline))
-                == PHRASE_LOOKUP_HIT) {
-                suggestion_text = lookup_texts[i];
-                break;
-            }
-        }
         for (size_t i = 0;
              suggestion_text == NULL && i < sizeof(lookup_texts) / sizeof(lookup_texts[0]);
              ++i) {
@@ -290,7 +241,6 @@ void steno_maybe_emit_brevity_suggestion(Steno *steno)
                 typed_stroke_count - 1,
                 suggested_outline,
                 sizeof(suggested_outline))) {
-                source = PHRASE_NAMESPACE_NONE;
                 suggestion_text = lookup_texts[i];
             }
         }
@@ -303,16 +253,14 @@ void steno_maybe_emit_brevity_suggestion(Steno *steno)
             suggested_outline,
             typed_outline.data,
             suggestion_text,
-            typed_stroke_count,
-            source);
+            typed_stroke_count);
 
         if (!steno->print_suggestions) {
             return;
         }
         FILE *file = steno->suggestions_file != NULL ? steno->suggestions_file : stdout;
         fprintf(file,
-            "Suggestion [%s]: Use %s for \"%s\"\n",
-            suggestion_source_name(source),
+            "Suggestion [dictionary]: Use %s for \"%s\"\n",
             suggested_outline,
             suggestion_text);
         fflush(file);

@@ -928,7 +928,7 @@ func TestSupplementalEntriesUseSafetyChecks(t *testing.T) {
 		outline string
 		value   string
 	}{
-		{outline: "AUBLGS", value: "auxiliary"},
+		{outline: "PET", value: "pet"},
 		{outline: "AEURGZ", value: "airings"},
 		{outline: "STAB", value: "different"},
 		{outline: "KA/TO", value: "cat"},
@@ -940,12 +940,12 @@ func TestSupplementalEntriesUseSafetyChecks(t *testing.T) {
 		supplemental[key] = parsed
 	}
 
-	aublgsKey, aublgsEntry := entry("AUBLGS", "not auxiliary")
+	freeKey, freeEntry := entry("PET", "other")
 	aeurgzKey, aeurgzEntry := entry("AEURGZ", "aeration")
 	claims := map[string]*candidateClaim{
-		aublgsKey: {
-			outline:  aublgsEntry.outline,
-			value:    aublgsEntry.value,
+		freeKey: {
+			outline:  freeEntry.outline,
+			value:    freeEntry.value,
 			conflict: true,
 		},
 		aeurgzKey: {
@@ -983,7 +983,7 @@ func TestSupplementalEntriesUseSafetyChecks(t *testing.T) {
 	if boundaryCount != 1 {
 		t.Fatalf("boundary conflicts = %d, want 1", boundaryCount)
 	}
-	if len(additional) != 2 || additional["AUBLGS"] != "auxiliary" || additional["AEURGZ"] != "aeration" {
-		t.Fatalf("safe combined entries = %#v, want supplemental AUBLGS and generated AEURGZ", additional)
+	if len(additional) != 2 || additional["PET"] != "pet" || additional["AEURGZ"] != "aeration" {
+		t.Fatalf("safe combined entries = %#v, want supplemental PET and generated AEURGZ", additional)
 	}
 }

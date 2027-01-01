@@ -13,7 +13,6 @@ Steno_Config test_steno_config(Test_Output *output)
         .keymap_path = "tests/test.keymap",
         .dictionary_path = "tests/test-dictionary.json",
         .word_list_path = "tests/test-words.txt",
-        .phrasing_path = "tests/test-phrasing.json",
         .send_text = test_send_text,
         .delete_text = test_delete_text,
         .send_key_combination = test_send_key_combination,
@@ -127,42 +126,6 @@ bool handle_test_stroke(Steno *steno, const char *stroke)
     return ok;
 }
 
-bool handle_phrase_test_stroke(Steno *steno, const char *stroke)
-{
-    uint64_t bits = 0;
-    if (!stroke_string_to_bits(stroke, &bits)) {
-        fprintf(stderr, "test failed: could not parse phrase stroke '%s'\n", stroke);
-        return false;
-    }
-
-    const bool ok = steno_handle_stroke(steno, ((Stroke_Input) {
-        .bits = bits,
-        .phrase_active = true,
-    }));
-    if (!ok) {
-        fprintf(stderr, "test failed: phrase stroke '%s' was not handled\n", stroke);
-    }
-    return ok;
-}
-
-bool handle_nonverb_phrase_test_stroke(Steno *steno, const char *stroke)
-{
-    uint64_t bits = 0;
-    if (!stroke_string_to_bits(stroke, &bits)) {
-        fprintf(stderr, "test failed: could not parse nonverb phrase stroke '%s'\n", stroke);
-        return false;
-    }
-
-    const bool ok = steno_handle_stroke(steno, ((Stroke_Input) {
-        .bits = bits | steno_bit(STENO_E),
-        .phrase_active = true,
-    }));
-    if (!ok) {
-        fprintf(stderr, "test failed: nonverb phrase stroke '%s' was not handled\n", stroke);
-    }
-    return ok;
-}
-
 bool expect_stroke_output(
     Steno **steno,
     const Steno_Config *config,
@@ -178,24 +141,6 @@ bool expect_stroke_output(
     clear_test_output(output);
     reset_output_log(output);
     return handle_test_stroke(*steno, stroke)
-        && expect_string(name, output->text, expected);
-}
-
-bool expect_phrase_stroke_output(
-    Steno **steno,
-    const Steno_Config *config,
-    Test_Output *output,
-    const char *name,
-    const char *stroke,
-    const char *expected
-)
-{
-    if (!reset_test_steno(steno, config)) {
-        return false;
-    }
-    clear_test_output(output);
-    reset_output_log(output);
-    return handle_phrase_test_stroke(*steno, stroke)
         && expect_string(name, output->text, expected);
 }
 

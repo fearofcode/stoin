@@ -2,6 +2,11 @@
 {{template "layoutTop" .}}
 <p><a href="/">All decks</a></p>
 <h1>Phrasing Trainer</h1>
+<p>Press the whole phrase together. Start with TWH for “have” and add right B for “a”. TWHB gives “have a”, TWHBS gives “has a” and TWHBD gives “had a”.</p>
+<label>Look up a phrase or stroke
+	<input type="search" id="phrase-lookup" class="phrase-filter" placeholder="have a or TWHB" autocomplete="off" spellcheck="false">
+</label>
+<ul id="phrase-results" aria-live="polite"></ul>
 <div class="phrase-workspace">
 	<section class="panel phrase-setup">
 		<div class="trainer-controls">
@@ -43,7 +48,7 @@
 		</div>
 		<div class="phrase-pasted phrase-source-panel" id="phrase-pasted-source" hidden>
 			<label for="phrase-pasted-list">Phrases, one per line</label>
-			<textarea id="phrase-pasted-list" rows="12" placeholder="is he&#10;is she&#10;were he" spellcheck="false"></textarea>
+			<textarea id="phrase-pasted-list" rows="12" placeholder="had a&#10;had she&#10;she had&#10;it had&#10;if the" spellcheck="false"></textarea>
 			<p class="small" id="phrase-pasted-status">Paste phrases, then choose Restart.</p>
 		</div>
 		<div class="actions">

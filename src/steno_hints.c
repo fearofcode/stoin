@@ -10,7 +10,6 @@
 
 typedef struct Hint_Value {
     char *outline;
-    Phrase_Namespace source;
     size_t stroke_count;
 } Hint_Value;
 
@@ -67,9 +66,7 @@ static bool dictionary_hint_is_better(
 static bool set_hint(
     Hint_Builder *builder,
     const char *text,
-    const char *outline,
-    Phrase_Namespace source,
-    bool always_replace
+    const char *outline
 )
 {
     if (builder == NULL || text == NULL || outline == NULL) {
@@ -83,7 +80,6 @@ static bool set_hint(
 
     const ptrdiff_t index = shgeti(builder->entries, text);
     if (index >= 0
-        && !always_replace
         && !dictionary_hint_is_better(
             outline,
             stroke_count,
@@ -97,7 +93,6 @@ static bool set_hint(
     }
     const Hint_Value value = {
         .outline = outline_copy,
-        .source = source,
         .stroke_count = stroke_count,
     };
     if (index >= 0) {
@@ -107,21 +102,6 @@ static bool set_hint(
         shput(builder->entries, text, value);
     }
     return true;
-}
-
-static bool add_phrase_hint(
-    const char *text,
-    const char *outline,
-    Phrase_Namespace namespace,
-    void *userdata
-)
-{
-    Hint_Builder *builder = userdata;
-    if (builder == NULL || !builder->ok) {
-        return false;
-    }
-    builder->ok = set_hint(builder, text, outline, namespace, true);
-    return builder->ok;
 }
 
 static void destroy_hint_entries(Hint_Entry *entries)
@@ -188,21 +168,6 @@ static bool write_json_string(FILE *file, const char *value)
     return fputc('"', file) != EOF;
 }
 
-static const char *hint_source_id(Phrase_Namespace source)
-{
-    switch (source) {
-    case PHRASE_NAMESPACE_INITIAL_VERB:
-        return "initial_verb";
-    case PHRASE_NAMESPACE_FINAL_VERB:
-        return "final_verb";
-    case PHRASE_NAMESPACE_NONVERB:
-        return "non_verb";
-    case PHRASE_NAMESPACE_NONE:
-    default:
-        return "dictionary";
-    }
-}
-
 static bool write_hint_entries(FILE *file, const Hint_Entry *entries)
 {
     if (fputs("{\"version\":1,\"hints\":{", file) == EOF) {
@@ -214,7 +179,7 @@ static bool write_hint_entries(FILE *file, const Hint_Entry *entries)
             || fputs(":{\"outline\":", file) == EOF
             || !write_json_string(file, entries[i].value.outline)
             || fputs(",\"source\":", file) == EOF
-            || !write_json_string(file, hint_source_id(entries[i].value.source))
+            || !write_json_string(file, "dictionary")
             || fputc('}', file) == EOF) {
             return false;
         }
@@ -235,22 +200,12 @@ bool steno_write_hint_index(Steno *steno, const char *path)
         const char *outline = dictionary->entries[i].key;
         const char *translation = dictionary->entries[i].value;
         if (translation_can_be_hinted(translation)
-            && !set_hint(
-                &builder,
-                translation,
-                outline,
-                PHRASE_NAMESPACE_NONE,
-                false)) {
+            && !set_hint(&builder, translation, outline)) {
             builder.ok = false;
             break;
         }
     }
 
-    if (builder.ok
-        && steno->phrasing != NULL
-        && !phrasing_for_each_suggestion(steno->phrasing, add_phrase_hint, &builder)) {
-        builder.ok = false;
-    }
     if (!builder.ok) {
         destroy_hint_entries(builder.entries);
         return false;

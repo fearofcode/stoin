@@ -14,12 +14,11 @@ def probe_rows(probe, mode, *paths):
 
 
 def reservations(probe, paths):
-    direct, occupied, keys = {}, {}, {}
-    for raw, stroke, kind, text in probe_rows(probe, "--all", *paths):
+    occupied, keys = {}, {}
+    for raw, stroke, kind in probe_rows(probe, "--all", *paths):
         bits = int(raw)
         occupied[bits] = kind
         if kind == "direct":
-            direct[bits] = text
             keys[stroke] = bits
 
     # A newly added *base* can change an existing reading too. Reserve parents
@@ -37,7 +36,7 @@ def reservations(probe, paths):
             blocked.update((bits ^ d, bits ^ z, bits ^ (d | z)))
     # A new suffix key would enable folding on unrelated strokes.
     blocked.update(1 << i for i in (18, 20, 21, 22))
-    return direct, blocked
+    return blocked
 
 
 def format_strokes(probe, keys):

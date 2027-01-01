@@ -135,9 +135,9 @@ generation rules. An entry is copied only when its canonical outline does not
 already exist in the primary sources or the accepted generated augmentations,
 and it survives the same candidate ambiguity, word-boundary, `R-R`, and
 trailing-`P-P` safeguards as generated entries. Rejected generated candidates
-do not reserve their outlines. This allows an unused Magnum outline such as
-`AUBLGS` for "auxiliary" to be imported without replacing a Phoenix definition
-or a usable generated entry.
+do not reserve their outlines. A personal dictionary can supply an
+entry for a free outline without replacing a primary definition or an accepted
+augmentation.
 
 Derivation dictionaries passed with `-derive` contribute generation seeds but
 are never copied directly. A derivation entry is eligible only when its
@@ -157,6 +157,6 @@ go run ./cmd/stoin-dict-augment \
   -output /path/to/augmentations.json \
   -derive /path/to/lapwing-base.json \
   -prefer /path/to/lapwing-base.json \
-  -additional /path/to/magnum.json \
+  -additional /path/to/personal.json \
   /path/to/source.json [/path/to/another-source.json ...]
 ```

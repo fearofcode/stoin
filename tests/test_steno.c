@@ -8,7 +8,6 @@
 #include <stdio.h>
 
 bool test_core_units(void);
-bool test_mic(void);
 bool test_dictionary_runtime(void);
 
 int main(void)
@@ -18,7 +17,6 @@ int main(void)
     bool ok = true;
 
     ok = ok && test_core_units();
-    ok = ok && test_mic();
     ok = ok && test_dictionary_runtime();
 
     Steno *steno = steno_create(&config);
@@ -95,7 +93,6 @@ int main(void)
     uint64_t stitch_b_bits = 0;
     uint64_t stitch_c_bits = 0;
     uint64_t test_bits = 0;
-    uint64_t phrase_fallback_test_bits = 0;
     uint64_t eye_bits = 0;
     uint64_t to_bits = 0;
     uint64_t hyphen_bits = 0;
@@ -146,7 +143,6 @@ int main(void)
     uint64_t plover_bits = 0;
     uint64_t right_arrow_bits = 0;
     uint64_t dictionary_toggle_bits = 0;
-    uint64_t phrase_is_a_bits = 0;
     ok = ok && stroke_string_to_bits("STOER", &story_bits);
     ok = ok && stroke_string_to_bits("-Z", &plural_bits);
     ok = ok && stroke_string_to_bits("-D", &past_bits);
@@ -164,7 +160,6 @@ int main(void)
     ok = ok && stroke_string_to_bits("PW", &stitch_b_bits);
     ok = ok && stroke_string_to_bits("KR", &stitch_c_bits);
     ok = ok && stroke_string_to_bits("TEFT", &test_bits);
-    ok = ok && stroke_string_to_bits("#U", &phrase_fallback_test_bits);
     ok = ok && stroke_string_to_bits("AOEU", &eye_bits);
     ok = ok && stroke_string_to_bits("TO", &to_bits);
     ok = ok && stroke_string_to_bits("H-PB", &hyphen_bits);
@@ -215,394 +210,23 @@ int main(void)
     ok = ok && stroke_string_to_bits("PHROF", &plover_bits);
     ok = ok && stroke_string_to_bits("STPH-G", &right_arrow_bits);
     ok = ok && stroke_string_to_bits("STPH", &dictionary_toggle_bits);
-    ok = ok && stroke_string_to_bits("PW-B", &phrase_is_a_bits);
 
-    // Use the fixture's starters for FV grammar checks so they survive layout changes.
-    ok = ok && expect_phrase_stroke_output(
-        &steno, &config, &output, "U marker selects FV", "SKWHRU-B", "she is");
-
+    // A TW stroke has the same meaning on a machine and on QWERTY.
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "KWHR*U");
-    ok = ok && handle_test_stroke(steno, "KWHR*U-D");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "auxiliary-only do negatives",
-        output.text,
-        "he does not he did not");
-
-    ok = ok && expect_phrase_stroke_output(
-        &steno, &config, &output, "active FV long form", "KWHR*U-GD", "he did not go");
-
-    config.phrasing_path = "phrasing.json";
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    reset_output_log(&output);
-    ok = ok && handle_test_stroke(steno, "PW-B");
-    ok = ok && expect_string(
-        "ordinary dictionary input ignores phrase tables",
-        output.text,
-        "dictionary is a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "PW-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("unmarked phrase stroke selects IV", output.text, "is a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "PH-B");
-    ok = ok && handle_test_stroke(steno, "PH-BL");
-    ok = ok && handle_test_stroke(steno, "T-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "mnemonic IV stems remain disjoint from shared tails",
-        output.text,
-        "makes a makes like takes a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "STHR");
-    ok = ok && handle_test_stroke(steno, "STHR-D");
-    ok = ok && handle_test_stroke(steno, "STHRAE");
-    ok = ok && handle_test_stroke(steno, "STHR*");
-    ok = ok && handle_test_stroke(steno, "STHR*E");
-    ok = ok && handle_test_stroke(steno, "STHRA");
-    ok = ok && handle_test_stroke(steno, "STHRA-D");
-    ok = ok && handle_test_stroke(steno, "STHR-T");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "steal IV stem forms and shared tails",
-        output.text,
-        "steals stole steal stealing to steal can steal could steal steals the");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "SH");
-    ok = ok && handle_test_stroke(steno, "SH-D");
-    ok = ok && handle_test_stroke(steno, "SHAE");
-    ok = ok && handle_test_stroke(steno, "SH*");
-    ok = ok && handle_test_stroke(steno, "SH*E");
-    ok = ok && handle_test_stroke(steno, "SHA");
-    ok = ok && handle_test_stroke(steno, "SHA-D");
-    ok = ok && handle_test_stroke(steno, "SH-RP");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "show IV stem forms and shared tails",
-        output.text,
-        "shows showed show showing to show can show could show shows you");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "PWA*E-B");
-    ok = ok && handle_test_stroke(steno, "PWAE-B");
-    ok = ok && handle_test_stroke(steno, "PWE-BD");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "E-marked NV lookup falls back to disambiguated IV forms",
-        output.text,
-        "are a be a were a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "STWHRU-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "those is a plural FV starter",
-        output.text,
-        "those are");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STWHR");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("those is an NV prefix", output.text, "those");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "AOUB");
-    ok = ok && handle_test_stroke(steno, "AUB");
-    ok = ok && handle_test_stroke(steno, "OUG");
-    ok = ok && handle_test_stroke(steno, "AO*UG");
-    ok = ok && handle_test_stroke(steno, "AOUBD");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "starterless FV modal phrases",
-        output.text,
-        "will be can be should go will not go would be");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "*URBG");
-    ok = ok && handle_test_stroke(steno, "*U-RBGD");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "starterless FV negative phrases",
-        output.text,
-        "does not work did not work");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "URBG");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "starterless FV positive phrase remains unavailable",
-        output.text,
-        "URBG");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "SHRU-BD");
-    ok = ok && handle_test_stroke(steno, "SHREUD");
-    ok = ok && handle_test_stroke(steno, "SHR*EUD");
-    ok = ok && handle_test_stroke(steno, "SHREUGD");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "FV empty E-D explicitly uses were",
-        output.text,
-        "how was how were how were not how was going");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "WH-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("E marker selects NV", output.text, "with a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "STPH-B");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("E marker switches the same chord from IV to NV", output.text, "puts a not a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOPB");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "TPH-R");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "TPH-Z");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "TPH-PB");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "PHR");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "mnemonic NV in only and on phrases",
-        output.text,
-        "not on in her in his in an only");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "PHR-FR");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("for is an NV tail", output.text, "only for");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "TW-FR");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("for is an IV tail", output.text, "looks for");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHO");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOR");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOPBL");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOLS");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-PBLG");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-LTS");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOFT");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-FRT");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHORT");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPHOPBT");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-PBLS");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "STPH-RGT");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "expanded mnemonic NV tails",
-        output.text,
-        "not to not or not only not also not just not still"
-        " not often not after not other not onto not unless not there");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "WO");
-    ok = ok && handle_test_stroke(steno, "PW-LTS");
-    ok = ok && handle_test_stroke(steno, "PWOFT");
-    ok = ok && handle_test_stroke(steno, "PW-RGT");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "expanded mnemonic IV tails",
-        output.text,
-        "wants to is still is often is there");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SKH-RT");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SR-FPS");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SKH-FPS");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "such works on both sides of NV",
-        output.text,
-        "such that as such such such");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "S-FPS");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("such is an IV tail", output.text, "sees such");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "SKHU-BGS");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("such is an FV starter", output.text, "such says");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "TKPR-RT");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SKWR-FRB");
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "SKWROFR");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "before works on both sides of NV and over is remapped",
-        output.text,
-        "before that just before just over");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "TKPW-FRB");
-    ok = ok && handle_test_stroke(steno, "TKPWOFR");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "before and remapped over are IV tails",
-        output.text,
-        "goes before goes over");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "TKPRU-BGS");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("before is an FV starter", output.text, "before says");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "PWOPB");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("on is a shared IV tail", output.text, "is on");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    steno_set_phrase_active(steno, false);
-    ok = ok && handle_test_stroke(steno, "PW-T");
-    ok = ok && expect_string("phrase key tap arms the next stroke", output.text, "is the");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "PW-B");
-    ok = ok && handle_test_stroke(steno, "PW-T");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("held phrase key applies to consecutive strokes", output.text, "is a is the");
-    ok = ok && steno_handle_stroke_bits(steno, undo_bits);
-    ok = ok && expect_string("phrase output participates in undo", output.text, "is a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && steno_handle_stroke(steno, ((Stroke_Input) {
-        .bits = phrase_fallback_test_bits,
-    }));
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("phrase key miss falls back to dictionary", output.text, "test");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "#*-6R");
-    ok = ok && handle_test_stroke(steno, "TKPWRA-PBD");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "phrase key misses preserve multi-stroke dictionary lookup",
-        output.text,
-        "the Evergrande");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    ok = ok && steno_handle_stroke(steno, ((Stroke_Input) {
-        .bits = phrase_is_a_bits,
-        .phrase_active = true,
-    }));
-    ok = ok && steno_handle_stroke_bits(steno, phrase_fallback_test_bits);
-    steno_set_phrase_active(steno, true);
-    ok = ok && handle_nonverb_phrase_test_stroke(steno, "WH-B");
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string(
-        "keyed phrases and dictionary words interleave",
-        output.text,
-        "is a test with a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    steno_set_session_active(steno, false);
-    steno_set_session_active(steno, true);
-    ok = ok && handle_test_stroke(steno, "PW-B");
-    ok = ok && expect_string("session reset clears phrase key state", output.text, "dictionary is a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    ok = ok && send_key_event(steno, "c", true);
-    ok = ok && send_key_event(steno, "k", true);
-    ok = ok && send_key_event(steno, "c", false);
-    ok = ok && send_key_event(steno, "k", false);
-    ok = ok && expect_string("qwerty chord stays in dictionary without phrase key", output.text, "dictionary is a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    steno_set_phrase_active(steno, true);
-    ok = ok && send_key_event(steno, "c", true);
-    ok = ok && send_key_event(steno, "k", true);
-    ok = ok && send_key_event(steno, "c", false);
-    ok = ok && send_key_event(steno, "k", false);
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("qwerty chord uses held IV key", output.text, "is a");
-
-    ok = ok && reset_test_steno(&steno, &config);
-    clear_test_output(&output);
-    ok = ok && send_key_event(steno, "c", true);
-    steno_set_phrase_active(steno, true);
-    ok = ok && send_key_event(steno, "k", true);
-    ok = ok && send_key_event(steno, "c", false);
-    ok = ok && send_key_event(steno, "k", false);
-    steno_set_phrase_active(steno, false);
-    ok = ok && expect_string("phrase key press during qwerty chord selects IV", output.text, "is a");
+    ok = ok && handle_test_stroke(steno, "SHED");
+    const char *chord[] = {"a", "w", "d", "r", "u", "backslash"};
+    for (size_t i = 0; i < sizeof(chord) / sizeof(chord[0]); ++i) {
+        ok = ok && send_key_event(steno, chord[i], true);
+    }
+    for (size_t i = 0; i < sizeof(chord) / sizeof(chord[0]); ++i) {
+        ok = ok && send_key_event(steno, chord[i], false);
+    }
+    ok = ok && expect_string("TW is part of the chord", output.text, "shed she had");
+    ok = ok && handle_test_stroke(steno, "-R");
+    ok = ok && expect_string("undo one phrase stroke", output.text, "shed");
+    ok = ok && handle_test_stroke(steno, "STWHFD");
+    ok = ok && expect_string("machine phrase", output.text, "shed she had");
 
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
@@ -612,28 +236,26 @@ int main(void)
     ok = ok && send_key_event(steno, "u", false);
     ok = ok && expect_string("qwerty shift tap has no side effect", output.text, "fee");
 
-    config.phrasing_path = "tests/test-phrasing.json";
     ok = ok && reset_test_steno(&steno, &config);
-
     clear_test_output(&output);
     ok = ok && handle_test_stroke(steno, "SKPWO-B");
     ok = ok && expect_string(
-        "untranslated stroke falls back to a valid phrase",
+        "unmapped stroke stays raw",
         output.text,
-        "is a");
+        "SKPWOB");
 
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);
     ok = ok && handle_test_stroke(steno, "SKPWO-T");
     ok = ok && expect_string(
-        "phrase fallback remains available for a longer dictionary match",
+        "raw stroke before longer dictionary match",
         output.text,
-        "is the");
+        "SKPWOT");
     ok = ok && handle_test_stroke(steno, "TO");
     ok = ok && expect_string(
-        "longer dictionary match replaces phrase fallback",
+        "longer dictionary match replaces raw stroke",
         output.text,
-        "dictionary extended phrase fallback");
+        "dictionary extended raw stroke");
 
     ok = ok && reset_test_steno(&steno, &config);
     clear_test_output(&output);

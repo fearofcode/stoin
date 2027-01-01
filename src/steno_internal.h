@@ -7,7 +7,6 @@
 #include "format.h"
 #include "keymap.h"
 #include "orthography.h"
-#include "phrasing.h"
 #include "translation_history.h"
 #include "translation_match.h"
 
@@ -21,13 +20,8 @@ struct Steno {
     Translation *translations;
     Dictionary_Stack dictionary_stack;
     Orthography orthography;
-    Phrasing *phrasing;
-    char *phrasing_path;
     uint64_t down_keycodes;
     uint64_t chord_bits;
-    bool chord_phrase_active;
-    Platform_File_Stamp phrasing_stamp;
-    uint64_t phrasing_revision;
     size_t strokes_since_compaction;
     bool enabled;
     bool session_active;
@@ -35,9 +29,6 @@ struct Steno {
     bool control_down;
     bool option_down;
     bool command_down;
-    bool phrase_down;
-    bool phrase_pending;
-    Phrase_Pulse *phrase_pulse;
     Case_Mode case_mode;
     Case_Mode next_case;
     Spacing_State spacing;
@@ -48,11 +39,8 @@ struct Steno {
     FILE *trace_file;
     FILE *suggestions_file;
     FILE *suggestion_log_file;
-    bool phrasing_stamp_valid;
-    bool phrasing_reload_error_reported;
     bool print_suggestions;
 };
-
 
 bool steno_set_spacing(Steno *steno, const char *spacing);
 bool steno_execute_command(
@@ -67,7 +55,6 @@ bool steno_apply_translation_match(
     bool *out_suggestion_eligible
 );
 bool steno_translate_chord_bits(Steno *steno, uint64_t bits);
-bool steno_translate_stroke_input(Steno *steno, Stroke_Input stroke);
 void steno_maybe_emit_brevity_suggestion(Steno *steno);
 
 #endif

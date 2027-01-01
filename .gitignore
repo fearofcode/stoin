@@ -38,3 +38,7 @@ stoin-pedals.json
 *.sqlite.before-*
 *.sqlite3.before-*
 stoin-srs-backup*.sql
+
+# Local dictionary configuration
+stoin-config.local.json
+stoin-practice.local.txt

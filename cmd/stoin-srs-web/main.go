@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -18,7 +19,7 @@ const (
 	defaultDBPath        = "stoin-srs-web.sqlite3"
 	defaultAddr          = "127.0.0.1:8080"
 	defaultConfigPath    = "stoin-config.json"
-	defaultPhrasingPath  = "phrasing.json"
+	localConfigPath      = "stoin-config.local.json"
 	defaultHintIndexPath = ".stoin-runtime-hints.json"
 	defaultDailyNewLimit = 10
 	introRepetitions     = 5
@@ -37,24 +38,29 @@ type App struct {
 	db            *sql.DB
 	templates     *template.Template
 	hints         *DictionaryHints
-	phrasingPath  string
 	dailyNewLimit int
 	now           func() time.Time
+}
+
+func activeConfigPath() string {
+	if _, err := os.Stat(localConfigPath); !os.IsNotExist(err) {
+		return localConfigPath
+	}
+	return defaultConfigPath
 }
 
 func main() {
 	dbPath := flag.String("db", defaultDBPath, "SQLite database path")
 	addr := flag.String("addr", defaultAddr, "HTTP listen address")
-	configPath := flag.String("config", defaultConfigPath, "Stoin config path for fallback dictionary hints")
+	configPath := flag.String("config", activeConfigPath(), "Stoin config for dictionary hints and phrase drills")
 	hintIndexPath := flag.String("hint-index", defaultHintIndexPath, "Running Stoin process hint index path")
-	phrasingPath := flag.String("phrasing", defaultPhrasingPath, "Phrasing JSON path")
 	dailyNewLimit := flag.Int("daily-new-limit", defaultDailyNewLimit, "Combined daily new-card limit for Mandatories, Briefs, and Phrases")
 	flag.Parse()
 	if *dailyNewLimit < 0 {
 		log.Fatal("daily-new-limit must be zero or greater")
 	}
 
-	app, err := NewAppWithOptions(*dbPath, *phrasingPath, *configPath, *hintIndexPath)
+	app, err := NewAppWithOptions(*dbPath, *configPath, *hintIndexPath)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -69,14 +75,10 @@ func main() {
 }
 
 func NewApp(dbPath string) (*App, error) {
-	return NewAppWithOptions(dbPath, defaultPhrasingPath, defaultConfigPath, "")
+	return NewAppWithOptions(dbPath, activeConfigPath(), "")
 }
 
-func NewAppWithPhrasing(dbPath string, phrasingPath string) (*App, error) {
-	return NewAppWithOptions(dbPath, phrasingPath, defaultConfigPath, "")
-}
-
-func NewAppWithOptions(dbPath string, phrasingPath string, configPath string, hintIndexPath string) (*App, error) {
+func NewAppWithOptions(dbPath string, configPath string, hintIndexPath string) (*App, error) {
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
 		return nil, err
@@ -93,7 +95,6 @@ func NewAppWithOptions(dbPath string, phrasingPath string, configPath string, hi
 		db:            db,
 		templates:     templates,
 		hints:         NewDictionaryHints(configPath, hintIndexPath),
-		phrasingPath:  phrasingPath,
 		dailyNewLimit: defaultDailyNewLimit,
 		now:           time.Now,
 	}

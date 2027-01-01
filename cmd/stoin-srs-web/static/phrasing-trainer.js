@@ -1,4 +1,5 @@
-let phraseData = null;
+const phraseLookup = document.getElementById('phrase-lookup');
+const phraseResults = document.getElementById('phrase-results');
 
 const phraseCountInput = document.getElementById('phrase-count');
 const phraseOrderSelect = document.getElementById('phrase-order');
@@ -31,798 +32,136 @@ let pastedUnmatchedPhrases = [];
 const phraseCheckedByKey = new Map();
 const phraseStorageKey = 'stoin.phrasingTrainer.v15';
 
-const familyLabels = {
-	initial_verbs: 'Initial verbs',
-	final_verbs: 'Final verbs',
-	nonverbs: 'Nonverbs',
-};
+let banks = [];
+let prompts = [];
 
-const stenoIndexes = {
-	num: 0,
-	leftS: 1,
-	leftT: 2,
-	leftK: 3,
-	leftP: 4,
-	leftW: 5,
-	leftH: 6,
-	leftR: 7,
-	a: 8,
-	o: 9,
-	star: 10,
-	e: 11,
-	u: 12,
-	rightF: 13,
-	rightR: 14,
-	rightP: 15,
-	rightB: 16,
-	rightL: 17,
-	rightG: 18,
-	rightT: 19,
-	rightS: 20,
-	rightD: 21,
-	rightZ: 22,
-};
+const phraseClasses = ['TW', 'TW + U', 'SK', 'SK + U', 'WH', 'WH + U', 'Dictionary'];
 
-function stenoBit(index) {
-	return 1 << index;
-}
+const dictionaryRank = phraseClasses.length - 1;
 
-function bitForChar(map, char) {
-	return Object.prototype.hasOwnProperty.call(map, char) ? stenoBit(map[char]) : 0;
-}
-
-const leftMap = {
-	'#': stenoIndexes.num,
-	S: stenoIndexes.leftS,
-	T: stenoIndexes.leftT,
-	K: stenoIndexes.leftK,
-	P: stenoIndexes.leftP,
-	W: stenoIndexes.leftW,
-	H: stenoIndexes.leftH,
-	R: stenoIndexes.leftR,
-};
-const leftNumberMap = {
-	'1': stenoIndexes.leftS,
-	'2': stenoIndexes.leftT,
-	'3': stenoIndexes.leftP,
-	'4': stenoIndexes.leftH,
-};
-const vowelMap = {
-	A: stenoIndexes.a,
-	O: stenoIndexes.o,
-	'*': stenoIndexes.star,
-	E: stenoIndexes.e,
-	U: stenoIndexes.u,
-};
-const vowelNumberMap = {
-	'5': stenoIndexes.a,
-	'0': stenoIndexes.o,
-};
-const rightMap = {
-	F: stenoIndexes.rightF,
-	R: stenoIndexes.rightR,
-	P: stenoIndexes.rightP,
-	B: stenoIndexes.rightB,
-	L: stenoIndexes.rightL,
-	G: stenoIndexes.rightG,
-	T: stenoIndexes.rightT,
-	S: stenoIndexes.rightS,
-	D: stenoIndexes.rightD,
-	Z: stenoIndexes.rightZ,
-};
-const rightNumberMap = {
-	'6': stenoIndexes.rightF,
-	'7': stenoIndexes.rightP,
-	'8': stenoIndexes.rightL,
-	'9': stenoIndexes.rightT,
-};
-const leftAndVowelLabels = [
-	[stenoIndexes.num, '#'],
-	[stenoIndexes.leftS, 'S'],
-	[stenoIndexes.leftT, 'T'],
-	[stenoIndexes.leftK, 'K'],
-	[stenoIndexes.leftP, 'P'],
-	[stenoIndexes.leftW, 'W'],
-	[stenoIndexes.leftH, 'H'],
-	[stenoIndexes.leftR, 'R'],
-	[stenoIndexes.a, 'A'],
-	[stenoIndexes.o, 'O'],
-	[stenoIndexes.star, '*'],
-	[stenoIndexes.e, 'E'],
-	[stenoIndexes.u, 'U'],
-];
-const rightLabels = [
-	[stenoIndexes.rightF, 'F'],
-	[stenoIndexes.rightR, 'R'],
-	[stenoIndexes.rightP, 'P'],
-	[stenoIndexes.rightB, 'B'],
-	[stenoIndexes.rightL, 'L'],
-	[stenoIndexes.rightG, 'G'],
-	[stenoIndexes.rightT, 'T'],
-	[stenoIndexes.rightS, 'S'],
-	[stenoIndexes.rightD, 'D'],
-	[stenoIndexes.rightZ, 'Z'],
-];
-
-function addStenoBit(bits, bit, stroke) {
-	if (!bit || (bits & bit) !== 0) {
-		throw new Error('invalid stroke fragment ' + JSON.stringify(stroke));
-	}
-	return bits | bit;
-}
-
-function parseStrokeBits(stroke) {
-	if (stroke === '') return 0;
-	let bits = 0;
-	let onLeft = true;
-	let sawNumberDigit = false;
-	for (let i = 0; i < stroke.length; i++) {
-		const char = stroke[i];
-		let bit = 0;
-		if (char === '/') {
-			throw new Error('multi-stroke outlines are not phrase-generator fragments');
-		}
-		if (char === '-') {
-			onLeft = false;
-			continue;
-		}
-		if (onLeft) {
-			bit = bitForChar(leftMap, char);
-			if (!bit) {
-				bit = bitForChar(leftNumberMap, char);
-				if (bit) sawNumberDigit = true;
-			}
-		}
-		if (!bit) {
-			// A hyphen forces consonants to the right but still permits vowels, as in -ER.
-			onLeft = false;
-			bit = bitForChar(vowelMap, char) || bitForChar(rightMap, char);
-			if (!bit) {
-				bit = bitForChar(vowelNumberMap, char) || bitForChar(rightNumberMap, char);
-				if (bit) sawNumberDigit = true;
-			}
-		}
-		bits = addStenoBit(bits, bit, stroke);
-	}
-	if (!bits || (sawNumberDigit && (bits & stenoBit(stenoIndexes.num)) === 0)) {
-		throw new Error('invalid stroke fragment ' + JSON.stringify(stroke));
-	}
-	return bits;
-}
-
-function labelsForBits(labelRows, bits) {
-	let out = '';
-	labelRows.forEach(function(row) {
-		if ((bits & stenoBit(row[0])) !== 0) out += row[1];
-	});
-	return out;
-}
-
-function strokeBitsToString(bits) {
-	if (!bits) return '';
-	const out = labelsForBits(leftAndVowelLabels, bits);
-	const right = labelsForBits(rightLabels, bits);
-	if (!right) return out;
-	// Only the first right consonant can be mistaken for a left key.
-	const needsHyphen = !bitForChar(vowelMap, out.slice(-1)) && bitForChar(leftMap, right[0]);
-	return out + (needsHyphen ? '-' : '') + right;
-}
-
-function combineStrokeParts(parts) {
-	let bits = 0;
-	parts.forEach(function(part) {
-		if (!part) return;
-		const partBits = parseStrokeBits(part);
-		if ((bits & partBits) !== 0) {
-			throw new Error('overlapping phrase-generator fragments near ' + JSON.stringify(part));
-		}
-		bits |= partBits;
-	});
-	return strokeBitsToString(bits);
-}
-
-function displayStroke(stroke) {
-	return stroke === '' ? 'empty' : stroke;
-}
-
-function appendWord(words, word) {
-	if (word) words.push(word);
-	return true;
-}
-
-function phraseFromWords(words) {
-	return words.filter(Boolean).join(' ');
-}
-
-function uniqueStrings(items) {
-	const seen = new Set();
-	const out = [];
-	items.forEach(function(item) {
-		if (item && !seen.has(item)) {
-			seen.add(item);
-			out.push(item);
-		}
-	});
-	return out;
-}
-
-function familyKey(family) {
-	return 'family\n' + family;
-}
-
-function bankKey(family, bank, value) {
-	return 'bank\n' + family + '\n' + bank + '\n' + value;
-}
-
-function defaultFamilyChecked(family) {
-	return family === 'initial_verbs';
+function phraseClass(stroke) {
+	// TW takes precedence when both pairs occur on the left. Right T
+	// (as in SKWH-T) must never influence the choice of starter.
+	const left = stroke.match(/^[STKPWHR]*/)[0];
+	const u = stroke.includes('U') ? 1 : 0;
+	if (left.includes('T') && left.includes('W')) return u;
+	if (left.includes('S') && left.includes('K')) return 2 + u;
+	if (left.includes('W') && left.includes('H')) return 4 + u;
+	throw new Error('Expected TW, SK or WH in phrase stroke ' + stroke);
 }
 
 function optionChecked(key, defaultChecked) {
 	return phraseCheckedByKey.has(key) ? phraseCheckedByKey.get(key) : defaultChecked;
 }
 
-function familyEnabled(family) {
-	return optionChecked(familyKey(family), defaultFamilyChecked(family));
-}
-
-function bankOptionChecked(family, bank, value) {
-	return optionChecked(bankKey(family, bank, value), defaultFamilyChecked(family));
-}
-
-function availableFamilies() {
-	const families = [];
-	if (phraseData && phraseData.initial_verbs) families.push('initial_verbs');
-	if (phraseData && phraseData.final_verbs) families.push('final_verbs');
-	if (phraseData && phraseData.nonverbs) families.push('nonverbs');
-	return families;
-}
-
-function sectionOption(key, title, detail, searchParts, defaultChecked) {
-	return {
-		key: key,
-		title: title,
-		detail: detail || '',
-		searchText: searchParts.filter(Boolean).join(' '),
-		defaultChecked: defaultChecked,
-	};
-}
-
-function familySection() {
-	return {
-		title: 'Families',
-		options: availableFamilies().map(function(family) {
-			return sectionOption(
-				familyKey(family),
-				familyLabels[family],
-				'',
-				[familyLabels[family], family],
-				defaultFamilyChecked(family)
-			);
-		}),
-	};
-}
-
-function initialFormOptions() {
-	const byStroke = new Map();
-	(phraseData.initial_verbs.stems || []).forEach(function(stem) {
-		(stem.forms || []).forEach(function(form) {
-			const entry = byStroke.get(form.stroke) || { stroke: form.stroke, texts: [] };
-			entry.texts.push(form.text);
-			byStroke.set(form.stroke, entry);
-		});
-	});
-	return Array.from(byStroke.values()).map(function(entry) {
-		entry.texts = uniqueStrings(entry.texts);
-		entry.label = initialFormLabel(entry.stroke);
-		return entry;
-	});
-}
-
-function initialFormLabel(stroke) {
-	switch (stroke) {
-	case '': return 'third-person singular present (he/she/it goes)';
-	case '-D': return 'simple past (went)';
-	case 'AE': return 'base form (go; bare be)';
-	case 'A*E': return 'plural present of be (are)';
-	case 'E-D': return 'plural simple past (were)';
-	case '*': return 'present participle (-ing form: going)';
-	case '*E': return 'to-infinitive (to + base form: to go)';
-	case 'A': return 'modal can + base form (can go)';
-	case 'A-D': return 'modal could + base form (could go)';
-	default: return displayStroke(stroke);
-	}
-}
-
-function initialStemLabel(stem) {
-	const forms = stem.forms || [];
-	for (let i = 0; i < forms.length; i++) {
-		if (forms[i].stroke === '*E') return forms[i].text;
-	}
-	return forms.length ? forms[0].text : stem.stroke;
-}
-
-function initialSections() {
-	const family = 'initial_verbs';
-	const stems = phraseData.initial_verbs.stems || [];
-	const tails = phraseData.initial_verbs.tails || [];
-	const forms = initialFormOptions();
-	return [
-		{
-			title: 'IV stems',
-			options: stems.map(function(stem) {
-				const label = initialStemLabel(stem);
-				const formTexts = (stem.forms || []).map(function(form) { return form.text; });
-				return sectionOption(
-					bankKey(family, 'stems', stem.stroke),
-					label,
-					stem.stroke,
-					['initial verbs', stem.stroke, label].concat(formTexts),
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-		{
-			title: 'IV forms',
-			options: forms.map(function(form) {
-				return sectionOption(
-					bankKey(family, 'forms', form.stroke),
-					form.label,
-					displayStroke(form.stroke),
-					['initial verbs', form.stroke, form.label].concat(form.texts),
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-		{
-			title: 'IV tails',
-			options: tails.map(function(tail) {
-				const label = tail.text || 'no tail';
-				return sectionOption(
-					bankKey(family, 'tails', tail.id),
-					label,
-					displayStroke(tail.stroke),
-					['initial verbs', tail.id, label, tail.stroke],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
+function buildBanks(data) {
+	if (!data || !data.phrases || !data.dictionary) throw new Error('Missing phrase dictionary.');
+	pastedPromptLookup = null;
+	prompts = [];
+	banks = [];
+	// Keep all outlines searchable, but practice the best one per text in each class.
+	const groups = phraseClasses.map(() => new Map());
+	const first = [
+		'have a', 'has a', 'had a', 'have the', 'are a', 'is a', 'were a', 'was a',
+		'do it', 'does it', 'did it', 'he is a', 'she had', 'had she', 'she had the', 'if the',
 	];
-}
-
-function nonverbSections() {
-	const family = 'nonverbs';
-	const prefixes = phraseData.nonverbs.prefixes || [];
-	const tails = phraseData.nonverbs.tails || [];
-	return [
-		{
-			title: 'NV prefixes',
-			options: prefixes.map(function(prefix) {
-				return sectionOption(
-					bankKey(family, 'prefixes', prefix.stroke),
-					prefix.text,
-					prefix.stroke,
-					['nonverbs', prefix.text, prefix.stroke],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-		{
-			title: 'NV tails',
-			options: tails.map(function(tail) {
-				const label = tail.text || 'no tail';
-				return sectionOption(
-					bankKey(family, 'tails', tail.id),
-					label,
-					displayStroke(tail.stroke),
-					['nonverbs', tail.id, label, tail.stroke],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-	];
-}
-
-function finalVerbByID(id) {
-	const verbs = phraseData.final_verbs.verbs || [];
-	for (let i = 0; i < verbs.length; i++) {
-		if (verbs[i].id === id) return verbs[i];
+	const intro = new Map();
+	const had = new Map();
+	function addStroke(stroke, phrase, rank) {
+		const prompt = { stroke, phrase, rank, lesson: phraseClasses[rank] };
+		prompts.push(prompt);
+		keepPreferred(groups[rank], phrase, prompt);
+		if (rank === dictionaryRank) return;
+		if (first.includes(phrase)) keepPreferred(intro, phrase, prompt);
+		if (/^(had (I|you|he|she|it|we|they)|(I|you|he|she|it|we|they) had)$/.test(phrase)) {
+			keepPreferred(had, phrase, prompt);
+		}
 	}
-	return null;
-}
-
-function operatorLabel(op) {
-	if (op.modal === 'none') return op.negative ? 'negative, no modal (not)' : 'affirmative, no modal';
-	if (op.modal === 'can') {
-		return op.negative ? 'negative modal auxiliary (cannot / could not)' : 'modal auxiliary (can / could)';
+	for (const [stroke, phrase] of Object.entries(data.phrases)) addStroke(stroke, phrase, phraseClass(stroke));
+	for (const [stroke, phrase] of Object.entries(data.dictionary)) addStroke(stroke, phrase, dictionaryRank);
+	function add(key, title, entries) {
+		if (!entries.length) return;
+		const detail = entries[0].phrase + ' · ' + entries[0].stroke;
+		banks.push({ key, title: title + ' (' + entries.length + ')', detail, entries,
+			searchText: title + ' ' + detail, defaultChecked: banks.length === 0 });
 	}
-	if (op.modal === 'should') {
-		return op.negative ? 'negative modal auxiliary (should not)' : 'modal auxiliary (should)';
+	add('tw-intro', 'First TW phrases', first.map(key => intro.get(key)).filter(Boolean));
+	function initialVerbs(verb, phrases) {
+		const entries = phrases.map(phrase => groups[0].get(phrase)).filter(Boolean);
+		add('tw-' + verb, 'Verb first · “' + verb + '”', entries);
 	}
-	if (op.modal === 'will') {
-		return op.negative ? 'negative modal auxiliary (will not / would not)' : 'modal auxiliary (will / would)';
-	}
-	return (op.negative ? 'negative modal auxiliary (' : 'modal auxiliary (') + op.modal + (op.negative ? ' not)' : ')');
-}
-
-function structureLabel(row) {
-	switch (row.kind) {
-	case 'simple':
-		return 'simple (no perfect/progressive construction: goes, can go)';
-	case 'progressive':
-		return 'progressive (a form of be + present participle: is going)';
-	case 'perfect':
-		return 'perfect (a form of have + past participle: has gone)';
-	case 'perfect_progressive':
-		return 'perfect progressive (a form of have + been + present participle: has been going)';
-	default:
-		return row.kind.replace(/_/g, ' ');
-	}
-}
-
-function enderLabel(ender) {
-	const verb = finalVerbByID(ender.verb);
-	if (!verb) {
-		return ender.past
-			? 'auxiliary only, past-form selection (main-verb slot empty: did not / could / were / had / had been)'
-			: 'auxiliary only (main-verb slot empty: do not / can / be / have / have been)';
-	}
-	const parts = [verb.base];
-	if (ender.suffix) parts.push(ender.suffix);
-	if (ender.past) parts.push('(past-form selection)');
-	return parts.join(' ');
-}
-
-function finalVerbSections() {
-	const family = 'final_verbs';
-	const finalVerbs = phraseData.final_verbs;
-	return [
-		{
-			title: 'FV starters',
-			options: (finalVerbs.starters || []).map(function(starter) {
-				const label = starter.label || starter.text;
-				return sectionOption(
-					bankKey(family, 'starters', starter.stroke),
-					label,
-					displayStroke(starter.stroke),
-					['final verbs', label, starter.text, starter.stroke, starter.agreement],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-		{
-			title: 'FV operators (modals / negation)',
-			options: (finalVerbs.operators || []).map(function(op) {
-				const label = operatorLabel(op);
-				return sectionOption(
-					bankKey(family, 'operators', op.stroke),
-					label,
-					displayStroke(op.stroke),
-					['final verbs', label, op.stroke, op.modal, op.negative ? 'negative' : 'affirmative'],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-		{
-			title: 'FV structures / verb shapes',
-			options: (finalVerbs.structures || []).map(function(row) {
-				const label = structureLabel(row);
-				return sectionOption(
-					bankKey(family, 'structures', row.stroke),
-					label,
-					displayStroke(row.stroke),
-					['final verbs', label, row.stroke],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-		{
-			title: 'FV main-verb enders',
-			options: (finalVerbs.enders || []).map(function(ender, index) {
-				const label = enderLabel(ender);
-				return sectionOption(
-					bankKey(family, 'enders', String(index)),
-					label,
-					displayStroke(ender.stroke),
-					['final verbs', label, ender.stroke, ender.verb || '', ender.suffix || '', ender.past ? 'past' : 'present'],
-					defaultFamilyChecked(family)
-				);
-			}),
-		},
-	];
+	initialVerbs('be', [
+		'are a', 'is a', 'were a', 'was a', 'are an', 'is an', 'were an', 'was an',
+		'are the', 'is the', 'were the', 'was the', 'are you', 'were you',
+		'is that', 'was that', 'be a', 'be the', 'be there',
+	]);
+	initialVerbs('have', [
+		'have a', 'has a', 'had a', 'have an', 'has an', 'had an',
+		'have the', 'has the', 'had the', 'have you', 'had you', 'has she', 'had she',
+		'have not', 'has not', 'had not',
+	]);
+	initialVerbs('do', [
+		'do a', 'does a', 'did a', 'do the', 'does the', 'did the',
+		'do it', 'does it', 'did it', 'do I', 'did I', 'do you', 'did you',
+		'does he', 'did he', 'does she', 'did she', 'do not', 'does not', 'did not',
+	]);
+	add('tw-had', 'Both orders of “had”', [...had.values()]);
+	if (!banks.length) add('start', 'Short phrases', prompts.filter(row => row.phrase.split(' ').length === 2).slice(0, 20));
+	groups.forEach((entries, i) => add('class:' + phraseClasses[i], phraseClasses[i], [...entries.values()]));
 }
 
 function focusSections() {
-	const sections = [familySection()];
-	if (familyEnabled('initial_verbs') && phraseData.initial_verbs) {
-		sections.push.apply(sections, initialSections());
-	}
-	if (familyEnabled('final_verbs') && phraseData.final_verbs) {
-		sections.push.apply(sections, finalVerbSections());
-	}
-	if (familyEnabled('nonverbs') && phraseData.nonverbs) {
-		sections.push.apply(sections, nonverbSections());
-	}
-	return sections;
+	return [{title: 'Practice sets', options: banks}];
 }
 
-function selectedInitialTails() {
-	return (phraseData.initial_verbs.tails || []).filter(function(tail) {
-		return bankOptionChecked('initial_verbs', 'tails', tail.id);
-	});
-}
-
-function findStemForm(stem, stroke) {
-	for (let i = 0; i < (stem.forms || []).length; i++) {
-		if (stem.forms[i].stroke === stroke) return stem.forms[i];
-	}
-	return null;
-}
-
-function generateInitialVerbPrompts(selectedOnly) {
-	const useSelection = selectedOnly !== false;
-	if (useSelection && !familyEnabled('initial_verbs')) return [];
-	const forms = initialFormOptions();
-	const tails = useSelection ? selectedInitialTails() : (phraseData.initial_verbs.tails || []);
-	const prompts = [];
-	const seen = new Set();
-	phraseData.initial_verbs.stems.forEach(function(stem) {
-		const stemBits = parseStrokeBits(stem.stroke);
-		const selected = !useSelection || bankOptionChecked('initial_verbs', 'stems', stem.stroke);
-		forms.forEach(function(formOption) {
-			const form = findStemForm(stem, formOption.stroke);
-			if (!form) return;
-			// Different stems can have different form banks. Lookup takes the first
-			// matching combination, even if the user drills only a later stem.
-			const bits = stemBits | parseStrokeBits(form.stroke);
-			if (seen.has(bits)) return;
-			seen.add(bits);
-			if (!selected || (useSelection && !bankOptionChecked('initial_verbs', 'forms', form.stroke))) return;
-			tails.forEach(function(tail) {
-				prompts.push({
-					lesson: familyLabels.initial_verbs,
-					stroke: combineStrokeParts([stem.stroke, form.stroke, tail.stroke]),
-					phrase: phraseFromWords([form.text, tail.text]),
-				});
-			});
-		});
-	});
-	return prompts;
-}
-
-function generateNonverbPrompts(selectedOnly) {
-	const useSelection = selectedOnly !== false;
-	if (!phraseData.nonverbs) return [];
-	if (useSelection && !familyEnabled('nonverbs')) return [];
-	const allPrefixes = phraseData.nonverbs.prefixes || [];
-	const allTails = phraseData.nonverbs.tails || [];
-	const prefixes = useSelection ? allPrefixes.filter(function(prefix) {
-		return bankOptionChecked('nonverbs', 'prefixes', prefix.stroke);
-	}) : allPrefixes;
-	const tails = useSelection ? allTails.filter(function(tail) {
-		return bankOptionChecked('nonverbs', 'tails', tail.id);
-	}) : allTails;
-	const prompts = [];
-	prefixes.forEach(function(prefix) {
-		tails.forEach(function(tail) {
-			prompts.push({
-				lesson: familyLabels.nonverbs,
-				stroke: combineStrokeParts(['E', prefix.stroke, tail.stroke]),
-				phrase: phraseFromWords([prefix.text, tail.text]),
-			});
-		});
-	});
-	return prompts;
-}
-
-function fvBeWord(starter, past) {
-	if (past) return starter.agreement === 'plural' ? 'were' : 'was';
-	if (starter.agreement === 'first_singular') return 'am';
-	return starter.agreement === 'plural' ? 'are' : 'is';
-}
-
-function fvHaveWord(starter, past) {
-	if (past) return 'had';
-	return starter.agreement === 'third_singular' ? 'has' : 'have';
-}
-
-function fvDoWord(starter, past) {
-	if (past) return 'did';
-	return starter.agreement === 'third_singular' ? 'does' : 'do';
-}
-
-function fvVerbKind(verb) {
-	if (!verb) return 'other';
-	if (verb.id === 'be' || verb.id === 'have' || verb.id === 'do') return verb.id;
-	return 'other';
-}
-
-function fvFiniteVerbWord(starter, verb, past) {
-	const kind = fvVerbKind(verb);
-	if (kind === 'be') return fvBeWord(starter, past);
-	if (kind === 'have') return fvHaveWord(starter, past);
-	if (kind === 'do') return fvDoWord(starter, past);
-	if (past) return verb.past;
-	return starter.agreement === 'third_singular' ? verb.third : verb.base;
-}
-
-function fvModalWord(modal, past, negative) {
-	if (modal === 'can') {
-		if (negative) return past ? 'could not' : 'cannot';
-		return past ? 'could' : 'can';
-	}
-	if (modal === 'should') return negative ? 'should not' : 'should';
-	if (modal === 'will') {
-		if (negative) return past ? 'would not' : 'will not';
-		return past ? 'would' : 'will';
-	}
-	return '';
-}
-
-function appendVerbAndSuffix(words, verbWord, suffix) {
-	appendWord(words, verbWord);
-	appendWord(words, suffix);
-	return true;
-}
-
-function appendModalComplement(words, structureKind, ender) {
-	const verb = ender.verbObj;
-	if (structureKind === 'simple') {
-		return !verb || appendVerbAndSuffix(words, verb.base, ender.suffix);
-	}
-	if (structureKind === 'progressive') {
-		appendWord(words, 'be');
-		return !verb || appendVerbAndSuffix(words, verb.present_participle, ender.suffix);
-	}
-	if (structureKind === 'perfect') {
-		appendWord(words, 'have');
-		return !verb || appendVerbAndSuffix(words, verb.past_participle, ender.suffix);
-	}
-	if (structureKind === 'perfect_progressive') {
-		appendWord(words, 'have');
-		appendWord(words, 'been');
-		return !verb || appendVerbAndSuffix(words, verb.present_participle, ender.suffix);
-	}
-	return false;
-}
-
-function buildFvLong(starter, op, structureKind, ender) {
-	const verb = ender.verbObj;
-	const words = [starter.text];
-	if (op.modal === 'none' && structureKind === 'simple' && !verb) {
-		if (!op.negative) return null;
-		appendWord(words, fvDoWord(starter, ender.past));
-		appendWord(words, 'not');
-		return phraseFromWords(words);
-	}
-	if (op.modal !== 'none') {
-		appendWord(words, fvModalWord(op.modal, ender.past, op.negative));
-		return appendModalComplement(words, structureKind, ender) ? phraseFromWords(words) : null;
-	}
-	if (structureKind === 'simple') {
-		if (op.negative && fvVerbKind(verb) !== 'be') {
-			appendWord(words, fvDoWord(starter, ender.past));
-			appendWord(words, 'not');
-			appendVerbAndSuffix(words, verb.base, ender.suffix);
-			return phraseFromWords(words);
+function selectedPromptPool() {
+	const pool = new Set();
+	for (const bank of banks) {
+		if (optionChecked(bank.key, bank.defaultChecked)) {
+			for (const entry of bank.entries) pool.add(entry);
 		}
-		appendWord(words, fvFiniteVerbWord(starter, verb, ender.past));
-		if (op.negative) appendWord(words, 'not');
-		appendWord(words, ender.suffix);
-		return phraseFromWords(words);
 	}
-	if (structureKind === 'progressive') {
-		// E-D with no main verb explicitly selects "were" for every starter.
-		appendWord(words, !verb && ender.past ? 'were' : fvBeWord(starter, ender.past));
-		if (op.negative) appendWord(words, 'not');
-		if (verb) appendVerbAndSuffix(words, verb.present_participle, ender.suffix);
-		return phraseFromWords(words);
-	}
-	if (structureKind === 'perfect') {
-		appendWord(words, fvHaveWord(starter, ender.past));
-		if (op.negative) appendWord(words, 'not');
-		if (verb) appendVerbAndSuffix(words, verb.past_participle, ender.suffix);
-		return phraseFromWords(words);
-	}
-	if (structureKind === 'perfect_progressive') {
-		appendWord(words, fvHaveWord(starter, ender.past));
-		if (op.negative) appendWord(words, 'not');
-		appendWord(words, 'been');
-		if (verb) appendVerbAndSuffix(words, verb.present_participle, ender.suffix);
-		return phraseFromWords(words);
-	}
-	return null;
+	return [...pool];
 }
 
-function fvStarterAcceptsOperator(starter, op) {
-	return !starter.requires_modal || op.modal !== 'none'
-		|| (starter.allow_negative_without_modal === true && op.negative === true);
+function compareHints(a, b) {
+	if (a.rank !== b.rank) return a.rank - b.rank;
+	const size = a.stroke.replace('-', '').length - b.stroke.replace('-', '').length;
+	if (size) return size;
+	return a.stroke < b.stroke ? -1 : a.stroke > b.stroke ? 1 : 0;
 }
 
-function selectedFinalVerbRows(bank, valueForRow) {
-	return (phraseData.final_verbs[bank] || []).filter(function(row, index) {
-		const value = valueForRow ? valueForRow(row, index) : row.stroke;
-		return bankOptionChecked('final_verbs', bank, value);
-	});
-}
-
-function generateFinalVerbPrompts(selectedOnly) {
-	const useSelection = selectedOnly !== false;
-	if (useSelection && !familyEnabled('final_verbs')) return [];
-	const finalVerbs = phraseData.final_verbs;
-	const starters = useSelection ? selectedFinalVerbRows('starters') : (finalVerbs.starters || []);
-	const operators = useSelection ? selectedFinalVerbRows('operators') : (finalVerbs.operators || []);
-	const structures = useSelection ? selectedFinalVerbRows('structures') : (finalVerbs.structures || []);
-	const selectedEnders = useSelection
-		? selectedFinalVerbRows('enders', function(row, index) { return String(index); })
-		: (finalVerbs.enders || []);
-	const enders = selectedEnders.map(function(ender) {
-		return Object.assign({}, ender, { verbObj: finalVerbByID(ender.verb) });
-	});
-	const prompts = [];
-	starters.forEach(function(starter) {
-		operators.forEach(function(op) {
-			if (!fvStarterAcceptsOperator(starter, op)) return;
-			structures.forEach(function(structure) {
-				enders.forEach(function(ender) {
-					const phrase = buildFvLong(starter, op, structure.kind, ender);
-					if (!phrase) return;
-					prompts.push({
-						lesson: familyLabels.final_verbs,
-						stroke: combineStrokeParts(['U', starter.stroke, op.stroke, structure.stroke, ender.stroke]),
-						phrase: phrase,
-						hasExplicitVerb: Boolean(ender.verbObj),
-					});
-				});
-			});
-		});
-	});
-	return prompts;
-}
-
-function generatedPromptPool(selectedOnly) {
-	return []
-		.concat(generateInitialVerbPrompts(selectedOnly))
-		.concat(generateFinalVerbPrompts(selectedOnly))
-		.concat(generateNonverbPrompts(selectedOnly))
-		.filter(function(prompt) {
-			// The engine cannot decode an empty stroke or a marker on its own.
-			return prompt.phrase && prompt.stroke && prompt.stroke !== 'U' && prompt.stroke !== 'E';
-		});
-}
-
-function promptLessonRank(prompt) {
-	switch (prompt.lesson) {
-	case familyLabels.initial_verbs: return 0;
-	case familyLabels.final_verbs: return 1;
-	case familyLabels.nonverbs: return 2;
-	default: return 3;
-	}
-}
-
-function promptIsBetter(candidate, current) {
-	if (!current) return true;
-	const candidateRank = promptLessonRank(candidate);
-	const currentRank = promptLessonRank(current);
-	if (candidateRank !== currentRank) return candidateRank < currentRank;
-	if (candidate.hasExplicitVerb !== current.hasExplicitVerb) {
-		return candidate.hasExplicitVerb === true;
-	}
-	if (candidate.stroke.length !== current.stroke.length) {
-		return candidate.stroke.length < current.stroke.length;
-	}
-	return candidate.stroke < current.stroke;
+function keepPreferred(lookup, key, prompt) {
+	const current = lookup.get(key);
+	if (!current || compareHints(prompt, current) < 0) lookup.set(key, prompt);
 }
 
 function allPhrasingPromptLookup() {
 	if (pastedPromptLookup) return pastedPromptLookup;
 	pastedPromptLookup = new Map();
-	generatedPromptPool(false).forEach(function(prompt) {
-		const key = normalizeAnswer(prompt.phrase);
-		const current = pastedPromptLookup.get(key);
-		if (promptIsBetter(prompt, current)) pastedPromptLookup.set(key, prompt);
-	});
+	for (const prompt of prompts) {
+		keepPreferred(pastedPromptLookup, normalizeAnswer(prompt.phrase), prompt);
+	}
 	return pastedPromptLookup;
+}
+
+function showMatches() {
+	const query = normalizeAnswer(phraseLookup.value);
+	phraseResults.replaceChildren();
+	if (!query) return;
+	const exact = [], partial = [];
+	for (const prompt of prompts) {
+		const text = normalizeAnswer(prompt.phrase);
+		const stroke = prompt.stroke.toLowerCase();
+		if (text === query || stroke === query) exact.push(prompt);
+		else if (partial.length < 12 && (text.includes(query) || stroke.includes(query))) partial.push(prompt);
+	}
+	for (const prompt of exact.sort(compareHints).concat(partial).slice(0, 12)) {
+		const item = document.createElement('li');
+		item.textContent = prompt.phrase + ' · ' + prompt.stroke + ' · ' + prompt.lesson;
+		phraseResults.appendChild(item);
+	}
+	if (!phraseResults.childElementCount) phraseResults.textContent = 'No matching phrase.';
 }
 
 function pastedPhraseLines() {
@@ -852,7 +191,7 @@ function currentPool() {
 	if (phraseSourceSelect.value === 'pasted') return pastedPhrasePool();
 	pastedPhraseLineCount = 0;
 	pastedUnmatchedPhrases = [];
-	return generatedPromptPool(true);
+	return selectedPromptPool();
 }
 
 function shuffle(items) {
@@ -979,14 +318,14 @@ function restorePhraseSettings() {
 		phraseCheckedByKey.clear();
 		settings.checkedByKey.forEach(function(entry) {
 			if (Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string' && typeof entry[1] === 'boolean') {
-				phraseCheckedByKey.set(entry[0], entry[1]);
+				if (banks.some(bank => bank.key === entry[0])) phraseCheckedByKey.set(entry[0], entry[1]);
 			}
 		});
 	}
 }
 
 function normalizePromptFilter(text) {
-	return text.trim().toLowerCase();
+	return text.trim().toLowerCase().replaceAll('’', "'");
 }
 
 function optionMatchesFilter(option, filter) {
@@ -1091,7 +430,7 @@ function rebuildPhraseQueue() {
 	phraseIndex = 0;
 	phraseMistake = false;
 	phraseAnswer.value = '';
-	const promptKind = phraseSourceSelect.value === 'pasted' ? 'matched pasted prompt' : 'generated prompt';
+	const promptKind = phraseSourceSelect.value === 'pasted' ? 'matched pasted prompt' : 'prompt';
 	if (order === 'selected') {
 		phraseSetSummary.textContent = pool.length + ' ' + promptKind
 			+ (pool.length === 1 ? '' : 's')
@@ -1107,7 +446,7 @@ function rebuildPhraseQueue() {
 }
 
 function normalizeAnswer(text) {
-	return text.trim().toLowerCase();
+	return text.trim().toLowerCase().replaceAll('’', "'");
 }
 
 function normalizedPromptPhrase(prompt) {
@@ -1183,171 +522,6 @@ function advancePhraseIfCorrect() {
 	renderPhraseTrainer();
 }
 
-function requireArray(parent, field, context) {
-	if (!parent || !Array.isArray(parent[field])) {
-		throw new Error(context + '.' + field + ' must be an array');
-	}
-}
-
-function requireStrings(row, fields, context) {
-	fields.forEach(function(field) {
-		if (!row || typeof row[field] !== 'string') {
-			throw new Error(context + '.' + field + ' must be a string');
-		}
-	});
-}
-
-function optionalBoolean(row, field, context) {
-	if (row[field] !== undefined && typeof row[field] !== 'boolean') {
-		throw new Error(context + '.' + field + ' must be a boolean');
-	}
-}
-
-function requireChoice(row, field, choices, context) {
-	if (!choices.includes(row[field])) {
-		throw new Error(context + '.' + field + ' must be one of ' + choices.join(', '));
-	}
-}
-
-// Every row in one bank combines with every row in the next. The union of
-// earlier banks' keys therefore identifies all overlaps without generating drills.
-function validateStrokeBank(parent, field, context, reserved, checkRow) {
-	requireArray(parent, field, context);
-	const seen = new Set();
-	let mask = 0;
-	parent[field].forEach(function(row, index) {
-		const path = context + '.' + field + '[' + index + ']';
-		requireStrings(row, ['stroke'], path);
-		let bits;
-		try {
-			bits = parseStrokeBits(row.stroke);
-		} catch (error) {
-			throw new Error(path + '.stroke has invalid outline ' + row.stroke);
-		}
-		if (seen.has(bits)) throw new Error(path + '.stroke duplicates ' + displayStroke(row.stroke));
-		if (bits & reserved) {
-			throw new Error(path + '.stroke overlaps a reserved marker or another bank at ' + strokeBitsToString(bits & reserved));
-		}
-		seen.add(bits);
-		mask |= bits;
-		checkRow(row, path, bits);
-	});
-	return mask;
-}
-
-function validateTails(section, context, reserved) {
-	const ids = new Set();
-	return validateStrokeBank(section, 'tails', context, reserved, function(tail, path) {
-		requireStrings(tail, ['id', 'text'], path);
-		if (ids.has(tail.id)) throw new Error(path + '.id duplicates ' + tail.id);
-		ids.add(tail.id);
-	});
-}
-
-function validateSharedBank(rows, nonverbs, context, compareIDs) {
-	if (rows.length !== nonverbs.length) throw new Error(context + ' have different lengths');
-	rows.forEach(function(row, index) {
-		const other = nonverbs[index];
-		if (parseStrokeBits(row.stroke) !== parseStrokeBits(other.stroke)
-			|| row.text !== other.text || (compareIDs && row.id !== other.id)) {
-			throw new Error(context + ' differ at index ' + index);
-		}
-	});
-}
-
-function validateNonverbs(nv) {
-	const strokes = new Set();
-	if (nv === undefined) return strokes;
-	const e = stenoBit(stenoIndexes.e);
-	const markers = e | stenoBit(stenoIndexes.u);
-	requireArray(nv, 'prefixes', 'nonverbs');
-	const tails = validateTails(nv, 'nonverbs', nv.prefixes.length ? markers : 0);
-	const tailBits = nv.tails.map(function(tail) { return parseStrokeBits(tail.stroke); });
-	validateStrokeBank(nv, 'prefixes', 'nonverbs', markers | tails, function(prefix, path, bits) {
-		requireStrings(prefix, ['text'], path);
-		tailBits.forEach(function(tail) { strokes.add(e | bits | tail); });
-	});
-	return strokes;
-}
-
-function validateInitialVerbs(iv, nonverbStrokes) {
-	const u = stenoBit(stenoIndexes.u);
-	requireArray(iv, 'stems', 'initial_verbs');
-	const hasForms = iv.stems.some(function(stem) { return stem && stem.forms && stem.forms.length; });
-	const tails = validateTails(iv, 'initial_verbs', hasForms ? u : 0);
-	const tailBits = iv.tails.map(function(tail) { return parseStrokeBits(tail.stroke); });
-	validateStrokeBank(iv, 'stems', 'initial_verbs', u, function(stem, path, stemBits) {
-		if (stem.forms && stem.forms.length && (stemBits & tails)) {
-			throw new Error(path + '.stroke overlaps an initial verb tail');
-		}
-		validateStrokeBank(stem, 'forms', path, u | stemBits | tails, function(form, formPath, formBits) {
-			requireStrings(form, ['text'], formPath);
-			const bits = stemBits | formBits;
-			if (tailBits.some(function(tail) { return nonverbStrokes.has(bits | tail); })) {
-				throw new Error(formPath + ' conflicts with an E-marked nonverb phrase');
-			}
-		});
-	});
-}
-
-function validateFinalVerbs(fv) {
-	// Like the C loader, check overlaps only when all four banks combine.
-	const hasCombinations = ['starters', 'operators', 'structures', 'enders'].every(function(field) {
-		return fv && fv[field] && fv[field].length;
-	});
-	let reserved = stenoBit(stenoIndexes.u);
-	function validateBank(field, checkRow) {
-		reserved |= validateStrokeBank(fv, field, 'final_verbs', hasCombinations ? reserved : 0, checkRow);
-	}
-
-	validateBank('starters', function(starter, path) {
-		requireStrings(starter, ['text'], path);
-		if (starter.label !== undefined) requireStrings(starter, ['label'], path);
-		requireChoice(starter, 'agreement', ['first_singular', 'third_singular', 'plural'], path);
-		optionalBoolean(starter, 'requires_modal', path);
-		optionalBoolean(starter, 'allow_negative_without_modal', path);
-		optionalBoolean(starter, 'shared', path);
-	});
-	validateBank('operators', function(op, path) {
-		requireChoice(op, 'modal', ['none', 'can', 'should', 'will'], path);
-		optionalBoolean(op, 'negative', path);
-	});
-	validateBank('structures', function(row, path) {
-		requireChoice(row, 'kind', ['simple', 'progressive', 'perfect', 'perfect_progressive'], path);
-	});
-	requireArray(fv, 'verbs', 'final_verbs');
-	const verbIDs = new Set();
-	fv.verbs.forEach(function(verb, index) {
-		requireStrings(verb, ['id', 'base', 'third', 'past', 'present_participle', 'past_participle'],
-			'final_verbs.verbs[' + index + ']');
-		verbIDs.add(verb.id);
-	});
-	validateBank('enders', function(ender, path) {
-		optionalBoolean(ender, 'past', path);
-		if (ender.suffix != null) requireStrings(ender, ['suffix'], path);
-		if (ender.verb != null && !verbIDs.has(ender.verb)) {
-			throw new Error(path + '.verb references unknown verb ' + ender.verb);
-		}
-	});
-}
-
-function validatePhraseData(data) {
-	if (!data || typeof data !== 'object') throw new Error('phrasing data must be an object');
-	optionalBoolean(data, 'shared_banks', 'root');
-	const iv = data.initial_verbs;
-	const fv = data.final_verbs;
-	const nv = data.nonverbs;
-	const nonverbStrokes = validateNonverbs(nv);
-	validateInitialVerbs(iv, nonverbStrokes);
-	validateFinalVerbs(fv);
-
-	if (data.shared_banks) {
-		const shared = fv.starters.filter(function(starter) { return starter.shared !== false; });
-		validateSharedBank(iv.tails, nv ? nv.tails : [], 'Shared IV/NV tails', true);
-		validateSharedBank(shared, nv ? nv.prefixes : [], 'Shared FV/NV starters', false);
-	}
-}
-
 function showPhraseLoadError(message) {
 	phraseProgress.textContent = '0 / 0';
 	phraseBankName.textContent = '';
@@ -1375,8 +549,8 @@ async function loadPhraseData() {
 			throw new Error('phrasing-data.json returned HTTP ' + response.status);
 		}
 		const data = await response.json();
-		validatePhraseData(data);
-		phraseData = data;
+		buildBanks(data);
+		showMatches();
 		restorePhraseSettings();
 		rebuildPhraseQueue();
 	} catch (error) {
@@ -1384,6 +558,7 @@ async function loadPhraseData() {
 	}
 }
 
+phraseLookup.addEventListener('input', showMatches);
 phraseCountInput.addEventListener('change', function() {
 	rebuildPhraseQueue();
 	savePhraseSettings();

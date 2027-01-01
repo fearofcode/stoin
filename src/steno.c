@@ -1,6 +1,5 @@
 #include "steno_internal.h"
 
-#include "file_stability.h"
 #include "util.h"
 
 #include <stdio.h>
@@ -29,20 +28,6 @@ static void reset_chord(Steno *steno)
 {
     steno->down_keycodes = 0;
     steno->chord_bits = 0;
-    steno->chord_phrase_active = false;
-}
-
-static bool current_or_pending_phrase_active(const Steno *steno)
-{
-    return steno != NULL && (steno->phrase_down || steno->phrase_pending);
-}
-
-static void clear_pending_phrase(Steno *steno)
-{
-    if (steno == NULL) {
-        return;
-    }
-    steno->phrase_pending = false;
 }
 
 enum {
@@ -92,113 +77,6 @@ bool steno_reload_dictionary_if_changed(Steno *steno)
     return steno != NULL && dictionary_stack_reload_if_changed(&steno->dictionary_stack);
 }
 
-static bool refresh_phrasing_stamp(Steno *steno)
-{
-    if (steno == NULL || steno->phrasing_path == NULL) {
-        return true;
-    }
-
-    Platform_File_Stamp stamp = {0};
-    if (!platform_file_stamp(steno->phrasing_path, &stamp)) {
-        steno->phrasing_stamp_valid = false;
-        return false;
-    }
-
-    steno->phrasing_stamp = stamp;
-    steno->phrasing_stamp_valid = true;
-    return true;
-}
-
-static bool phrasing_file_changed(Steno *steno, bool *out_changed)
-{
-    if (steno == NULL || out_changed == NULL) {
-        return false;
-    }
-
-    *out_changed = false;
-    if (steno->phrasing_path == NULL) {
-        return true;
-    }
-    if (!steno->phrasing_stamp_valid) {
-        *out_changed = true;
-        return true;
-    }
-
-    Platform_File_Stamp stamp = {0};
-    if (!platform_file_stamp(steno->phrasing_path, &stamp)) {
-        steno->phrasing_stamp_valid = false;
-        return false;
-    }
-    *out_changed = stamp.exists != steno->phrasing_stamp.exists
-        || stamp.size != steno->phrasing_stamp.size
-        || stamp.modified_time_ns != steno->phrasing_stamp.modified_time_ns;
-    return true;
-}
-
-bool steno_reload_phrasing(Steno *steno)
-{
-    if (steno == NULL || steno->phrasing_path == NULL) {
-        return true;
-    }
-
-    Phrasing *next = phrasing_load(steno->phrasing_path);
-    if (next == NULL) {
-        (void)refresh_phrasing_stamp(steno);
-        if (!steno->phrasing_reload_error_reported) {
-            fputs("stoin: phrasing changed but reload failed; keeping previous phrasing\n", stderr);
-            steno->phrasing_reload_error_reported = true;
-        }
-        return false;
-    }
-
-    phrasing_destroy(steno->phrasing);
-    steno->phrasing = next;
-    if (!refresh_phrasing_stamp(steno)) {
-        fputs("stoin: warning: reloaded phrasing, but failed to refresh phrasing file stamp\n", stderr);
-    }
-
-    steno->phrasing_reload_error_reported = false;
-    ++steno->phrasing_revision;
-    fprintf(stderr, "stoin: reloaded phrasing from %s\n", steno->phrasing_path);
-    return true;
-}
-
-bool steno_reload_phrasing_if_changed(Steno *steno)
-{
-    if (steno == NULL) {
-        return false;
-    }
-
-    bool changed = false;
-    if (!phrasing_file_changed(steno, &changed)) {
-        if (!steno->phrasing_reload_error_reported) {
-            fputs("stoin: failed to check phrasing file for changes\n", stderr);
-            steno->phrasing_reload_error_reported = true;
-        }
-        return false;
-    }
-
-    if (!changed) {
-        return true;
-    }
-
-    const char *const paths[] = { steno->phrasing_path };
-    bool stable = false;
-    if (!file_paths_wait_until_stable(paths, 1, &stable)) {
-        if (!steno->phrasing_reload_error_reported) {
-            fputs("stoin: failed to debounce phrasing file changes\n", stderr);
-            steno->phrasing_reload_error_reported = true;
-        }
-        return false;
-    }
-    if (!stable) {
-        return true;
-    }
-
-    steno->phrasing_reload_error_reported = false;
-    return steno_reload_phrasing(steno);
-}
-
 bool steno_get_dictionary_paths(const Steno *steno, const char *const **out_paths, size_t *out_path_count)
 {
     return dictionary_stack_get_paths(
@@ -213,17 +91,7 @@ uint64_t steno_source_revision(const Steno *steno)
     if (steno == NULL) {
         return 0;
     }
-    return dictionary_stack_revision(&steno->dictionary_stack)
-        + steno->phrasing_revision;
-}
-
-bool steno_get_phrasing_path(const Steno *steno, const char **out_path)
-{
-    if (steno == NULL || out_path == NULL) {
-        return false;
-    }
-    *out_path = steno->phrasing_path;
-    return true;
+    return dictionary_stack_revision(&steno->dictionary_stack);
 }
 
 Steno *steno_create(const Steno_Config *config)
@@ -239,7 +107,6 @@ Steno *steno_create(const Steno_Config *config)
 
     steno->enabled = true;
     steno->session_active = true;
-    steno->phrase_pulse = config->phrase_pulse;
     steno->send_text = config->send_text;
     steno->delete_text = config->delete_text;
     steno->send_key_combination = config->send_key_combination;
@@ -253,23 +120,6 @@ Steno *steno_create(const Steno_Config *config)
         || (config->keymap_path != NULL && !keymap_load(&steno->keymap, config->keymap_path))) {
         steno_destroy(steno);
         return NULL;
-    }
-
-    if (config->phrasing_path != NULL) {
-        steno->phrasing_path = copy_cstring(config->phrasing_path);
-        if (steno->phrasing_path == NULL) {
-            steno_destroy(steno);
-            return NULL;
-        }
-        steno->phrasing = phrasing_load(steno->phrasing_path);
-        if (steno->phrasing == NULL) {
-            steno_destroy(steno);
-            return NULL;
-        }
-        if (!refresh_phrasing_stamp(steno)) {
-            fputs("stoin: warning: failed to capture phrasing file stamp; hot reload may not work\n", stderr);
-        }
-        ++steno->phrasing_revision;
     }
 
     if (!dictionary_stack_set_paths(
@@ -303,23 +153,9 @@ void steno_destroy(Steno *steno)
     }
     arrfree(steno->translations);
     orthography_destroy(&steno->orthography);
-    phrasing_destroy(steno->phrasing);
     dictionary_stack_destroy(&steno->dictionary_stack);
-    free(steno->phrasing_path);
     free(steno->spacing.spacing);
     free(steno);
-}
-
-static bool complete_stroke(Steno *steno, Stroke_Input stroke)
-{
-    // Consume a coincident sound even if the pedal already marked the stroke.
-    if (stroke.bits && steno->phrase_pulse
-        && phrase_pulse_take(steno->phrase_pulse, platform_monotonic_ms())) {
-        stroke.phrase_active = true;
-    }
-    const bool ok = steno_translate_stroke_input(steno, stroke);
-    clear_pending_phrase(steno);
-    return ok;
 }
 
 bool steno_handle_event(Steno *steno, const Input_Event *event)
@@ -345,9 +181,6 @@ bool steno_handle_event(Steno *steno, const Input_Event *event)
     if (toggle_event) {
         if (event->is_down && !steno->toggle_esc_down) {
             steno->enabled = !steno->enabled;
-            if (steno->phrase_pulse != NULL) {
-                phrase_pulse_arm(steno->phrase_pulse, 0);
-            }
             reset_chord(steno);
             fprintf(stderr, "stoin: steno capture %s\n", steno->enabled ? "enabled" : "disabled");
         }
@@ -371,9 +204,6 @@ bool steno_handle_event(Steno *steno, const Input_Event *event)
     const uint64_t physical_bit = keycode_physical_bit(event->keycode);
     if (event->is_down) {
         if ((steno->down_keycodes & physical_bit) == 0 && !event->is_repeat) {
-            if (steno->down_keycodes == 0) {
-                steno->chord_phrase_active = current_or_pending_phrase_active(steno);
-            }
             steno->down_keycodes |= physical_bit;
             steno->chord_bits |= binding->bits;
         }
@@ -382,54 +212,15 @@ bool steno_handle_event(Steno *steno, const Input_Event *event)
 
     steno->down_keycodes &= ~physical_bit;
     if (steno->down_keycodes == 0) {
-        Stroke_Input stroke = {
-            .bits = steno->chord_bits,
-            .phrase_active = steno->chord_phrase_active,
-        };
-        (void)complete_stroke(steno, stroke);
+        (void)steno_translate_chord_bits(steno, steno->chord_bits);
         reset_chord(steno);
     }
     return true;
 }
 
-bool steno_handle_stroke(Steno *steno, Stroke_Input stroke)
-{
-    if (steno == NULL) {
-        return false;
-    }
-    if (!steno->session_active) {
-        return false;
-    }
-    if (!stroke.phrase_active) {
-        stroke.phrase_active = current_or_pending_phrase_active(steno);
-    }
-    return complete_stroke(steno, stroke);
-}
-
 bool steno_handle_stroke_bits(Steno *steno, uint64_t bits)
 {
-    if (steno == NULL) {
-        return false;
-    }
-    Stroke_Input stroke = {
-        .bits = bits,
-    };
-    return steno_handle_stroke(steno, stroke);
-}
-
-void steno_set_phrase_active(Steno *steno, bool is_down)
-{
-    if (steno == NULL) {
-        return;
-    }
-
-    steno->phrase_down = is_down;
-    if (is_down) {
-        steno->phrase_pending = true;
-    }
-    if (steno->down_keycodes != 0) {
-        steno->chord_phrase_active = current_or_pending_phrase_active(steno);
-    }
+    return steno != NULL && steno->session_active && steno_translate_chord_bits(steno, bits);
 }
 
 void steno_set_session_active(Steno *steno, bool active)
@@ -439,16 +230,11 @@ void steno_set_session_active(Steno *steno, bool active)
     }
 
     steno->session_active = active;
-    if (steno->phrase_pulse != NULL) {
-        phrase_pulse_arm(steno->phrase_pulse, 0);
-    }
     reset_chord(steno);
     steno->toggle_esc_down = false;
     steno->control_down = false;
     steno->option_down = false;
     steno->command_down = false;
-    steno->phrase_down = false;
-    clear_pending_phrase(steno);
 }
 
 size_t steno_key_binding_count(const Steno *steno)

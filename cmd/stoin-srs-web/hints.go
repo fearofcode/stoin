@@ -47,8 +47,14 @@ type hintConfig struct {
 }
 
 type hintDictionaryObject struct {
-	Path    string `json:"path"`
-	Enabled *bool  `json:"enabled"`
+	Path     string `json:"path"`
+	Enabled  *bool  `json:"enabled"`
+	Phrasing bool   `json:"phrasing"`
+}
+
+type configuredEntry struct {
+	text     string
+	phrasing bool
 }
 
 type runtimeHintIndex struct {
@@ -196,25 +202,43 @@ func validHintSource(source string) bool {
 	}
 }
 
-func (h *DictionaryHints) reloadConfig(ctx context.Context) error {
-	dictionaries, sources, err := hintDictionariesFromConfig(h.configPath)
+// A hyphen can be omitted after a vowel or before a right-only key.
+// Keep it when it distinguishes a right-hand S, T, P or R from the left.
+func hintOutline(outline string) string {
+	if !strings.Contains(outline, "-") {
+		return outline
+	}
+	strokes := strings.Split(outline, "/")
+	for i, stroke := range strokes {
+		left, right, ok := strings.Cut(stroke, "-")
+		if ok && (right == "" || strings.ContainsAny(left, "AO*EUFBLGDZ") ||
+			strings.ContainsRune("AO*EUFBLGDZ", rune(right[0]))) {
+			strokes[i] = left + right
+		}
+	}
+	return strings.Join(strokes, "/")
+}
+
+func configuredOutlines(ctx context.Context, configPath string) (map[string]configuredEntry, []hintSource, error) {
+	dictionaries, sources, err := hintDictionariesFromConfig(configPath)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	if len(dictionaries) == 0 {
-		dictionaries = []string{"lapwing-base.json"}
+		dictionaries = []hintDictionaryObject{{Path: "lapwing-base.json"}}
 	}
 
-	byOutline := map[string]string{}
-	for _, path := range dictionaries {
+	byOutline := map[string]configuredEntry{}
+	for _, dictionary := range dictionaries {
+		path := dictionary.Path
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil, nil, ctx.Err()
 		default:
 		}
 		info, err := os.Stat(path)
 		if err != nil {
-			return err
+			return nil, nil, err
 		}
 		sources = append(sources, hintSource{
 			path:    path,
@@ -223,22 +247,31 @@ func (h *DictionaryHints) reloadConfig(ctx context.Context) error {
 		})
 		data, err := os.ReadFile(path)
 		if err != nil {
-			return err
+			return nil, nil, err
 		}
 		var entries map[string]string
 		if err := json.Unmarshal(data, &entries); err != nil {
-			return err
+			return nil, nil, err
 		}
 		for outline, translation := range entries {
-			if strings.TrimSpace(outline) == "" || translation == "" {
+			if strings.TrimSpace(outline) == "" {
 				continue
 			}
-			byOutline[outline] = translation
+			byOutline[hintOutline(outline)] = configuredEntry{text: translation, phrasing: dictionary.Phrasing}
 		}
 	}
 
+	return byOutline, sources, nil
+}
+
+func (h *DictionaryHints) reloadConfig(ctx context.Context) error {
+	byOutline, sources, err := configuredOutlines(ctx, h.configPath)
+	if err != nil {
+		return err
+	}
 	byText := map[string][]Hint{}
-	for outline, translation := range byOutline {
+	for outline, entry := range byOutline {
+		translation := entry.text
 		if !translationCanBeHinted(translation) {
 			continue
 		}
@@ -270,7 +303,7 @@ func (h *DictionaryHints) reloadConfig(ctx context.Context) error {
 	return nil
 }
 
-func hintDictionariesFromConfig(path string) ([]string, []hintSource, error) {
+func hintDictionariesFromConfig(path string) ([]hintDictionaryObject, []hintSource, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -291,12 +324,12 @@ func hintDictionariesFromConfig(path string) ([]string, []hintSource, error) {
 		modTime: info.ModTime(),
 		size:    info.Size(),
 	}}
-	dictionaries := make([]string, 0, len(config.Dictionaries))
+	dictionaries := make([]hintDictionaryObject, 0, len(config.Dictionaries))
 	for _, raw := range config.Dictionaries {
 		var path string
 		if err := json.Unmarshal(raw, &path); err == nil {
 			if strings.TrimSpace(path) != "" {
-				dictionaries = append(dictionaries, path)
+				dictionaries = append(dictionaries, hintDictionaryObject{Path: path})
 			}
 			continue
 		}
@@ -308,7 +341,7 @@ func hintDictionariesFromConfig(path string) ([]string, []hintSource, error) {
 			continue
 		}
 		if strings.TrimSpace(object.Path) != "" {
-			dictionaries = append(dictionaries, object.Path)
+			dictionaries = append(dictionaries, object)
 		}
 	}
 	return dictionaries, sources, nil

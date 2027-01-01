@@ -71,9 +71,7 @@ static bool scan(const Dictionary *dictionary, unsigned char *index, Translation
         char stroke[64];
         if (!chord_bits_to_string(bits, stroke, sizeof(stroke))) return false;
         if (all) {
-            const char *text = dictionary_lookup_bits(dictionary, bits);
-            if (!text || strpbrk(text, "\t\n\r")) text = "";
-            if (printf("%" PRIu64 "\t%s\t%s\t%s\n", bits, stroke, names[index[bits]], text) < 0) return false;
+            if (printf("%" PRIu64 "\t%s\t%s\n", bits, stroke, names[index[bits]]) < 0) return false;
         } else if (printf("%s\t%s\n", stroke, names[index[bits]]) < 0) return false;
     }
     return fflush(stdout) == 0;
@@ -101,10 +99,9 @@ int main(int argc, char **argv)
         return feof(stdin) && fflush(stdout) == 0 ? 0 : 1;
     }
     const bool all = argc > 1 && strcmp(argv[1], "--all") == 0;
-    const bool phrases = argc > 1 && strcmp(argv[1], "--phrases") == 0;
-    const int first = (all || phrases) ? 2 : 1;
+    const int first = all ? 2 : 1;
     if (argc <= first) {
-        fprintf(stderr, "usage: %s [--all|--phrases] DICTIONARY.json ...\n", argv[0]);
+        fprintf(stderr, "usage: %s [--all] DICTIONARY.json ...\n", argv[0]);
         return 1;
     }
     Dictionary dictionary = {0};
@@ -114,16 +111,7 @@ int main(int argc, char **argv)
     arrput(prefix, ((Translation){0}));
     bool ok = index != NULL;
     for (int i = first; ok && i < argc; ++i) ok = dictionary_load(&dictionary, argv[i]);
-    if (ok && phrases) {
-        for (ptrdiff_t i = 0; ok && i < shlen(dictionary.entries); ++i) {
-            const Dictionary_Entry *entry = &dictionary.entries[i];
-            if (strpbrk(entry->key, "#/") || !strchr(entry->value, ' ') || strpbrk(entry->value, "\t\r\n")) continue;
-            uint64_t bits;
-            ok = stroke_string_to_bits(entry->key, &bits)
-                && printf("%" PRIu64 "\t%s\t%s\n", bits, entry->key, entry->value) >= 0;
-        }
-        ok = ok && fflush(stdout) == 0;
-    } else if (ok) {
+    if (ok) {
         ok = scan(&dictionary, index, prefix, all);
     }
     arrfree(prefix->strokes);

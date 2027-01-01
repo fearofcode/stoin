@@ -1,7 +1,7 @@
 {
   "word_list": "american_english_words.txt",
-  "phrasing": "phrasing.json",
   "dictionaries": [
+    {"path": "stoin-phrases.json", "phrasing": true},
     "lapwing-base.json",
     "lapwing-commands.json",
     "stoin-custom.json"

@@ -12,43 +12,12 @@ enum {
     TRANSLATION_HISTORY_STROKE_LIMIT = 1000,
 };
 
-typedef enum Trace_Stroke_Mode {
-    TRACE_STROKE_NORMAL,
-    TRACE_STROKE_PHRASE,
-    TRACE_STROKE_PHRASE_FALLBACK,
-} Trace_Stroke_Mode;
-
-static const char *trace_stroke_mode_label(Trace_Stroke_Mode mode)
+static void trace_stroke(const Steno *steno, const char *outline, const char *translation)
 {
-    switch (mode) {
-    case TRACE_STROKE_PHRASE_FALLBACK:
-        return " [phrase fallback]";
-    case TRACE_STROKE_PHRASE:
-        return " [phrase]";
-    case TRACE_STROKE_NORMAL:
-    default:
-        return "";
+    if (steno->trace_file != NULL) {
+        fprintf(steno->trace_file, "%s -> %s\n", outline, translation != NULL ? translation : "[untranslated]");
+        fflush(steno->trace_file);
     }
-}
-
-static void trace_stroke_with_mode(
-    const Steno *steno,
-    const char *raw_chord,
-    const char *translation,
-    Trace_Stroke_Mode mode
-)
-{
-    if (steno == NULL || steno->trace_file == NULL || raw_chord == NULL) {
-        return;
-    }
-
-    const char *label = trace_stroke_mode_label(mode);
-    if (translation != NULL) {
-        fprintf(steno->trace_file, "%s%s -> %s\n", raw_chord, label, translation);
-    } else {
-        fprintf(steno->trace_file, "%s%s -> [untranslated]\n", raw_chord, label);
-    }
-    fflush(steno->trace_file);
 }
 
 static size_t effective_lookup_stroke_limit(const Steno *steno)
@@ -106,19 +75,7 @@ static void set_replacement_format_case_state(
     match->has_format_case_state = true;
 }
 
-static bool translate_phrase_bits(
-    Steno *steno,
-    uint64_t bits,
-    Trace_Stroke_Mode trace_mode,
-    bool *out_hit
-);
-
-static bool translate_dictionary_bits_with_trace(
-    Steno *steno,
-    uint64_t bits,
-    Trace_Stroke_Mode trace_mode,
-    bool allow_phrase_fallback
-)
+bool steno_translate_chord_bits(Steno *steno, uint64_t bits)
 {
     if (bits == 0) {
         return true;
@@ -131,7 +88,7 @@ static bool translate_dictionary_bits_with_trace(
 
     const char *single_stroke_translation = dictionary_lookup_bits(&steno->dictionary_stack.dictionary, bits);
     if (single_stroke_translation != NULL && single_stroke_translation[0] == '=') {
-        trace_stroke_with_mode(steno, raw_chord, single_stroke_translation, trace_mode);
+        trace_stroke(steno, raw_chord, single_stroke_translation);
         const bool ok = steno_execute_command(
             steno,
             single_stroke_translation,
@@ -152,30 +109,8 @@ static bool translate_dictionary_bits_with_trace(
         return false;
     }
 
-    if (match.translation == NULL && allow_phrase_fallback) {
-        bool hit = false;
-        if (!translate_phrase_bits(
-                steno,
-                bits,
-                TRACE_STROKE_PHRASE_FALLBACK,
-                &hit)) {
-            translation_match_destroy(&match);
-            return false;
-        }
-        if (hit) {
-            translation_match_destroy(&match);
-            return true;
-        }
-    }
-
     set_replacement_format_case_state(steno, &match);
-
-    trace_stroke_with_mode(
-        steno,
-        match.outline,
-        match.translation,
-        trace_mode
-    );
+    trace_stroke(steno, match.outline, match.translation);
     bool suggestion_eligible = false;
     const bool ok = steno_apply_translation_match(
         steno,
@@ -190,110 +125,4 @@ static bool translate_dictionary_bits_with_trace(
     }
     translation_match_destroy(&match);
     return ok;
-}
-
-static bool translate_phrase_bits(
-    Steno *steno,
-    uint64_t bits,
-    Trace_Stroke_Mode trace_mode,
-    bool *out_hit
-)
-{
-    if (out_hit != NULL) {
-        *out_hit = false;
-    }
-    if (bits == 0) {
-        return true;
-    }
-
-    char raw_chord[64] = {0};
-    if (!chord_bits_to_string(bits, raw_chord, sizeof(raw_chord))) {
-        return false;
-    }
-
-    Phrase_Namespace namespace = PHRASE_NAMESPACE_NONE;
-    uint64_t phrase_bits = 0;
-    if (!phrasing_decode_stroke(bits, &namespace, &phrase_bits)) {
-        return true;
-    }
-
-    char *phrase = NULL;
-    Phrase_Lookup_Result result = phrasing_lookup(
-        steno->phrasing,
-        namespace,
-        phrase_bits,
-        &phrase
-    );
-    if (result == PHRASE_LOOKUP_MISS && namespace == PHRASE_NAMESPACE_NONVERB) {
-        result = phrasing_lookup(
-            steno->phrasing,
-            PHRASE_NAMESPACE_INITIAL_VERB,
-            bits,
-            &phrase
-        );
-    }
-    if (result == PHRASE_LOOKUP_ERROR) {
-        free(phrase);
-        return false;
-    }
-    if (phrase == NULL) {
-        return true;
-    }
-
-    Translation_Match match = {0};
-    match.translation = phrase;
-    match.strokes[0] = bits;
-    match.stroke_count = 1;
-    snprintf(match.outline, sizeof(match.outline), "%s", raw_chord);
-    trace_stroke_with_mode(steno, raw_chord, phrase, trace_mode);
-    bool suggestion_eligible = false;
-    const bool ok = steno_apply_translation_match(
-        steno,
-        &match,
-        &suggestion_eligible
-    );
-    if (ok) {
-        if (suggestion_eligible) {
-            steno_maybe_emit_brevity_suggestion(steno);
-        }
-        count_completed_stroke(steno);
-        if (out_hit != NULL) {
-            *out_hit = true;
-        }
-    }
-    free(phrase);
-    return ok;
-}
-
-bool steno_translate_chord_bits(Steno *steno, uint64_t bits)
-{
-    return translate_dictionary_bits_with_trace(
-        steno,
-        bits,
-        TRACE_STROKE_NORMAL,
-        false
-    );
-}
-
-bool steno_translate_stroke_input(Steno *steno, Stroke_Input stroke)
-{
-    if (stroke.phrase_active) {
-        bool hit = false;
-        if (!translate_phrase_bits(
-                steno,
-                stroke.bits,
-                TRACE_STROKE_PHRASE,
-                &hit)) {
-            return false;
-        }
-        if (hit) {
-            return true;
-        }
-    }
-    return translate_dictionary_bits_with_trace(
-        steno,
-        stroke.bits,
-        TRACE_STROKE_NORMAL,
-        !stroke.phrase_active
-    );
 }

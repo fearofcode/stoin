@@ -1,6 +1,4 @@
 #include "gemini_pr.h"
-#include "phrase_keys.h"
-#include "phrase_mic.h"
 #include "platform.h"
 #include "raw_serial.h"
 #include "runtime_config.h"
@@ -29,9 +27,8 @@ typedef enum Input_Mode {
 #define DEFAULT_DICTIONARY_PATH "lapwing-base.json"
 #define DEFAULT_CONFIG_PATH "stoin-config.json"
 #define DEFAULT_WORD_LIST_PATH "american_english_words.txt"
-#define DEFAULT_PHRASING_PATH "phrasing.json"
+#define LOCAL_CONFIG_PATH "stoin-config.local.json"
 #define DEFAULT_HINT_INDEX_PATH ".stoin-runtime-hints.json"
-#define DEFAULT_MIC_PROFILE_PATH ".stoin-mic.json"
 #define INPUT_EVENT_POLL_SLEEP_MS 10
 #define MAINTENANCE_INTERVAL_MS 1000
 #define TX_BOLT_STROKE_IDLE_FLUSH_MS 100
@@ -48,9 +45,6 @@ typedef struct App {
     bool maintenance_time_known;
     uint64_t hint_index_source_revision;
     uint64_t last_maintenance_ms;
-    Phrase_Keys *phrase_keys;
-    Phrase_Mic *mic;
-    bool mic_stalled;
     const char *hint_index_path;
 } App;
 
@@ -81,16 +75,7 @@ static bool update_session_active(App *app)
     }
 
     const bool active = platform_user_session_is_active();
-    if (app->mic) {
-        const bool stalled = !phrase_mic_running(app->mic);
-        if (stalled != app->mic_stalled) {
-            fputs(stalled ? "stoin: microphone input stopped. Check the device or restart Stoin.\n"
-                          : "stoin: microphone input resumed\n", stderr);
-            app->mic_stalled = stalled;
-        }
-    }
     if (!app->session_state_known || app->session_active != active) {
-        phrase_keys_reset(app->phrase_keys);
         steno_set_session_active(app->steno, active);
         if (app->session_state_known) {
             fprintf(stderr,
@@ -174,7 +159,6 @@ static void reload_watched_files(void *userdata)
     App *app = userdata;
     if (app != NULL) {
         (void)steno_reload_dictionary_if_changed(app->steno);
-        (void)steno_reload_phrasing_if_changed(app->steno);
         (void)refresh_hint_index_if_changed(app);
     }
 }
@@ -187,27 +171,17 @@ static void start_dictionary_watcher(App *app)
 
     const char *const *paths = NULL;
     size_t path_count = 0;
-    const char **watch_paths = NULL;
     if (!steno_get_dictionary_paths(app->steno, &paths, &path_count)) {
         fputs("stoin: warning: failed to start hot reload watcher\n", stderr);
         return;
     }
-    for (size_t i = 0; i < path_count; ++i) {
-        arrput(watch_paths, paths[i]);
-    }
-    const char *phrasing_path = NULL;
-    if (steno_get_phrasing_path(app->steno, &phrasing_path) && phrasing_path != NULL) {
-        arrput(watch_paths, phrasing_path);
-    }
-
-    const bool started = arrlenu(watch_paths) > 0
+    const bool started = path_count > 0
         && platform_file_watcher_start(
-            (const char *const *)watch_paths,
-            arrlenu(watch_paths),
+            paths,
+            path_count,
             reload_watched_files,
             app
         );
-    arrfree(watch_paths);
     if (!started) {
         fputs("stoin: warning: failed to start hot reload watcher\n", stderr);
     }
@@ -238,36 +212,12 @@ static bool handle_stroke_bits(App *app, uint64_t bits, uint64_t received_ns)
     if (app->time_translations) {
         platform_translation_timing_begin(received_ns);
     }
-    Stroke_Input stroke = {
-        .bits = bits,
-        .received_ns = received_ns,
-        .phrase_active = phrase_keys_take_active(app->phrase_keys),
-    };
-    const bool handled = steno_handle_stroke(app->steno, stroke);
+    const bool handled = steno_handle_stroke_bits(app->steno, bits);
     if (app->time_translations) {
         platform_translation_timing_cancel();
     }
     (void)refresh_hint_index_if_changed(app);
     return handled;
-}
-
-static bool update_phrase_key_from_event(App *app, const Input_Event *event, bool update_steno)
-{
-    if (app == NULL || app->phrase_keys == NULL || event == NULL) {
-        return false;
-    }
-
-    bool phrase_active = false;
-    if (!phrase_keys_handle_event(
-            app->phrase_keys,
-            event,
-            &phrase_active)) {
-        return false;
-    }
-    if (update_steno && app->steno != NULL && !event->is_repeat) {
-        steno_set_phrase_active(app->steno, phrase_active);
-    }
-    return true;
 }
 
 static bool handle_stroke_bits_callback(uint64_t bits, uint64_t received_ns, void *userdata)
@@ -297,17 +247,6 @@ static void print_key_event(const Input_Event *event)
     fflush(stdout);
 }
 
-static bool handle_phrase_key_input(const Input_Event *event, void *userdata)
-{
-    App *app = userdata;
-
-    if (app != NULL && event != NULL && app->trace_key_events && !event->is_repeat) {
-        print_key_event(event);
-    }
-
-    return update_phrase_key_from_event(app, event, false);
-}
-
 static bool handle_input(const Input_Event *event, void *userdata)
 {
     App *app = userdata;
@@ -319,9 +258,6 @@ static bool handle_input(const Input_Event *event, void *userdata)
         print_key_event(event);
     }
 
-    if (update_phrase_key_from_event(app, event, true)) {
-        return true;
-    }
     if (app == NULL || !app->qwerty_input) {
         return false;
     }
@@ -339,8 +275,7 @@ static bool handle_input(const Input_Event *event, void *userdata)
 
 static bool app_wants_keyboard_events(const App *app)
 {
-    return app != NULL
-        && (app->trace_key_events || phrase_keys_any_enabled(app->phrase_keys));
+    return app != NULL && app->trace_key_events;
 }
 
 static void sleep_with_input_events(const App *app, unsigned int milliseconds)
@@ -364,44 +299,18 @@ static void request_stop(int signum)
     g_stop_requested = 1;
 }
 
-static int run_mic_test(const char *path, bool recalibrate)
-{
-    Phrase_Pulse pulse = {0};
-    Phrase_Mic *mic = phrase_mic_start(&pulse, path, recalibrate);
-    if (mic == NULL) {
-        return 1;
-    }
-    signal(SIGINT, request_stop);
-    fputs("stoin: mic test only. Try a steady hum, then mm-mm-mm. Ctrl+C to stop.\n", stderr);
-    unsigned int hits = 0;
-    while (!g_stop_requested && phrase_mic_running(mic)) {
-        if (phrase_pulse_take(&pulse, platform_monotonic_ms())) {
-            fprintf(stderr, "stoin: mic trigger %u\n", ++hits);
-        }
-        platform_sleep_ms(5);
-    }
-    phrase_mic_stop(mic);
-    if (!g_stop_requested) {
-        fputs("stoin: microphone input stopped\n", stderr);
-    }
-    return g_stop_requested ? 0 : 1;
-}
-
 static void print_usage(void)
 {
     fputs("usage: stoin [--config PATH] [--dictionary PATH ...]\n", stderr);
-    fputs("             [--word-list PATH] [--phrasing PATH]\n", stderr);
+    fputs("             [--word-list PATH]\n", stderr);
     fputs("             [--input tx-bolt|gemini-pr|stentura|qwerty]\n", stderr);
     fputs("             [--serial-port PATH] [--serial-baud BAUD]\n", stderr);
     fputs("             [--multiple-inputs] [--multi-input-window-ms MS]\n", stderr);
-    fputs("             [--phrase-key KEY ...]\n", stderr);
-    fputs("             [--phrase-mic] [--recalibrate-mic] [--mic-profile PATH]\n", stderr);
     fputs("             [--trace-key-events]\n", stderr);
     fputs("             [--print-suggestions] [--suggestion-log PATH]\n", stderr);
     fputs("             [--hint-index PATH|--no-hint-index]\n", stderr);
     fputs("             [--time-translations]\n", stderr);
     fputs("             [--trace-strokes|--no-trace-strokes]\n", stderr);
-    fputs("       stoin --test-mic [--recalibrate-mic] [--mic-profile PATH]\n", stderr);
     fputs("       stoin --raw-serial [--serial-port PATH] [--serial-baud BAUD]\n", stderr);
     fputs("       stoin [--config PATH] [--dictionary PATH ...] --lookup STROKE\n", stderr);
     fputs("       stoin [--config PATH] [--dictionary PATH ...] --dump-dictionary [OUTPUT_PATH]\n", stderr);
@@ -427,31 +336,6 @@ static bool parse_milliseconds(const char *value, unsigned int *out_milliseconds
     }
     *out_milliseconds = (unsigned int)parsed;
     return true;
-}
-
-static bool bind_phrase_key(
-    Phrase_Keys *phrase_keys,
-    const char *name
-)
-{
-    uint16_t keycode = 0;
-    if (!platform_keycode_from_name(name, &keycode)) {
-        fprintf(stderr, "stoin: unknown phrase key '%s'\n", name);
-        return false;
-    }
-    return phrase_keys_bind(phrase_keys, name, keycode);
-}
-
-static void print_phrase_key_status(const Phrase_Keys *phrase_keys)
-{
-    for (size_t i = 0; i < phrase_keys_count(phrase_keys); ++i) {
-        const Phrase_Key_Binding *binding = phrase_keys_get(phrase_keys, i);
-        if (binding != NULL) {
-            printf("stoin: phrase key = %s (keycode %u)\n",
-                binding->name,
-                (unsigned int)binding->keycode);
-        }
-    }
 }
 
 static bool resolve_serial_port(const char *requested_port, char *out_path, size_t out_size)
@@ -813,9 +697,7 @@ static Steno *create_steno(
     const bool *dictionary_enabled,
     size_t dictionary_path_count,
     const char *word_list_path,
-    const char *phrasing_path,
     const char *keymap_path,
-    Phrase_Pulse *pulse,
     bool print_suggestions,
     FILE *suggestion_log_file,
     FILE *trace_file
@@ -823,12 +705,10 @@ static Steno *create_steno(
 {
     const Steno_Config steno_config = {
         .keymap_path = keymap_path,
-        .phrase_pulse = pulse,
         .dictionary_paths = (const char *const *)dictionary_paths,
         .dictionary_enabled = dictionary_enabled,
         .dictionary_path_count = dictionary_path_count,
         .word_list_path = word_list_path,
-        .phrasing_path = phrasing_path,
         .send_text = send_text,
         .delete_text = delete_text,
         .send_key_combination = send_key_combination,
@@ -859,28 +739,32 @@ int main(int argc, char **argv)
     const char *suggestion_log_path = NULL;
     const char *hint_index_path = DEFAULT_HINT_INDEX_PATH;
     bool time_translations = false;
-    bool use_mic = false;
-    bool recalibrate_mic = false;
-    bool test_mic = false;
-    const char *mic_path = NULL;
-    Phrase_Pulse pulse = {0};
-    Phrase_Keys phrase_keys = {0};
 
     bool needs_runtime_config = true;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--config") == 0 && i + 1 < argc) {
             config_path = argv[++i];
             config_path_explicit = true;
-        } else if (strcmp(argv[i], "--raw-serial") == 0 || strcmp(argv[i], "--dump-serial") == 0
-            || strcmp(argv[i], "--test-mic") == 0) {
+        } else if (strcmp(argv[i], "--raw-serial") == 0 || strcmp(argv[i], "--dump-serial") == 0) {
             needs_runtime_config = false;
+        }
+    }
+
+    if (needs_runtime_config && !config_path_explicit) {
+        Platform_File_Stamp local = {0};
+        if (!platform_file_stamp(LOCAL_CONFIG_PATH, &local)) {
+            fputs("stoin: cannot check " LOCAL_CONFIG_PATH "\n", stderr);
+            return 1;
+        }
+        if (local.exists) {
+            config_path = LOCAL_CONFIG_PATH;
+            config_path_explicit = true;
         }
     }
 
     Runtime_Config runtime_config = {0};
     if (needs_runtime_config
         && (!runtime_config_set_word_list(&runtime_config, DEFAULT_WORD_LIST_PATH)
-            || !runtime_config_set_phrasing(&runtime_config, DEFAULT_PHRASING_PATH)
             || !runtime_config_load(&runtime_config, config_path, !config_path_explicit))) {
         runtime_config_destroy(&runtime_config);
         return 1;
@@ -904,27 +788,6 @@ int main(int argc, char **argv)
                 runtime_config_destroy(&runtime_config);
                 return 1;
             }
-        } else if (strcmp(argv[i], "--phrasing") == 0 && i + 1 < argc) {
-            if (!runtime_config_set_phrasing(&runtime_config, argv[++i])) {
-                runtime_config_destroy(&runtime_config);
-                return 1;
-            }
-        } else if (strcmp(argv[i], "--phrase-key") == 0 && i + 1 < argc) {
-            if (!bind_phrase_key(&phrase_keys, argv[++i])) {
-                print_usage();
-                runtime_config_destroy(&runtime_config);
-                return 1;
-            }
-        } else if (strcmp(argv[i], "--phrase-mic") == 0) {
-            use_mic = true;
-        } else if (strcmp(argv[i], "--recalibrate-mic") == 0) {
-            use_mic = true;
-            recalibrate_mic = true;
-        } else if (strcmp(argv[i], "--test-mic") == 0) {
-            use_mic = true;
-            test_mic = true;
-        } else if (strcmp(argv[i], "--mic-profile") == 0 && i + 1 < argc && argv[i + 1][0] != '-') {
-            mic_path = argv[++i];
         } else if (strcmp(argv[i], "--lookup") == 0 && i + 1 < argc) {
             if (lookup_stroke != NULL || dump_dictionary || raw_serial_dump) {
                 print_usage();
@@ -1019,31 +882,8 @@ int main(int argc, char **argv)
         }
     }
 
-    if (mic_path != NULL && (mic_path[0] == '\0' || !use_mic)) {
-        fputs("stoin: --mic-profile requires a path and --phrase-mic, --recalibrate-mic or --test-mic\n", stderr);
-        runtime_config_destroy(&runtime_config);
-        return 1;
-    }
-    if (use_mic && (lookup_stroke != NULL || dump_dictionary || raw_serial_dump)) {
-        fputs("stoin: microphone input is unavailable in lookup or dump modes\n", stderr);
-        runtime_config_destroy(&runtime_config);
-        return 1;
-    }
-    if (mic_path == NULL) {
-        mic_path = DEFAULT_MIC_PROFILE_PATH;
-    }
-    if (test_mic) {
-        runtime_config_destroy(&runtime_config);
-        phrase_keys_destroy(&phrase_keys);
-        return run_mic_test(mic_path, recalibrate_mic);
-    }
     if (multiple_inputs && input_mode != INPUT_MODE_TX_BOLT) {
         fputs("stoin: --multiple-inputs currently only supports --input tx-bolt\n", stderr);
-        runtime_config_destroy(&runtime_config);
-        return 1;
-    }
-    if (!phrase_keys_have_distinct_keycodes(&phrase_keys)) {
-        fputs("stoin: phrase keys must be distinct\n", stderr);
         runtime_config_destroy(&runtime_config);
         return 1;
     }
@@ -1065,8 +905,6 @@ int main(int argc, char **argv)
             runtime_config.dictionary_enabled,
             arrlenu(runtime_config.dictionary_paths),
             runtime_config.word_list_path,
-            runtime_config.phrasing_path,
-            NULL,
             NULL,
             false,
             NULL,
@@ -1093,8 +931,6 @@ int main(int argc, char **argv)
             runtime_config.dictionary_enabled,
             arrlenu(runtime_config.dictionary_paths),
             runtime_config.word_list_path,
-            runtime_config.phrasing_path,
-            NULL,
             NULL,
             false,
             NULL,
@@ -1127,24 +963,13 @@ int main(int argc, char **argv)
         }
     }
 
-    if (!phrase_keys_init(&phrase_keys)) {
-        fputs("stoin: failed to initialize phrase key state\n", stderr);
-        if (suggestion_log_file != NULL) {
-            fclose(suggestion_log_file);
-        }
-        runtime_config_destroy(&runtime_config);
-        return 1;
-    }
-
     App app = {
         .steno = create_steno(
             runtime_config.dictionary_paths,
             runtime_config.dictionary_enabled,
             arrlenu(runtime_config.dictionary_paths),
             runtime_config.word_list_path,
-            runtime_config.phrasing_path,
             input_mode == INPUT_MODE_QWERTY ? "stoin.keymap" : NULL,
-            use_mic ? &pulse : NULL,
             print_suggestions,
             suggestion_log_file,
             trace_strokes ? stderr : NULL
@@ -1152,11 +977,9 @@ int main(int argc, char **argv)
         .time_translations = time_translations,
         .trace_key_events = trace_key_events,
         .qwerty_input = input_mode == INPUT_MODE_QWERTY,
-        .phrase_keys = &phrase_keys,
         .hint_index_path = hint_index_path,
     };
     if (app.steno == NULL) {
-        phrase_keys_destroy(&phrase_keys);
         if (suggestion_log_file != NULL) {
             fclose(suggestion_log_file);
         }
@@ -1164,13 +987,6 @@ int main(int argc, char **argv)
         return 1;
     }
     int status = 0;
-    if (use_mic) {
-        app.mic = phrase_mic_start(&pulse, mic_path, recalibrate_mic);
-        if (!app.mic) {
-            status = 1;
-            goto cleanup;
-        }
-    }
     if (refresh_hint_index(&app) && app.hint_index_path != NULL) {
         printf("stoin: SRS hint index = %s\n", app.hint_index_path);
     }
@@ -1182,16 +998,11 @@ int main(int argc, char **argv)
         }
     }
 
-    print_phrase_key_status(&phrase_keys);
-    if (use_mic || phrase_keys_any_enabled(&phrase_keys)) {
-        puts("stoin: phrase markers: IV = unmarked, FV = U, NV = E");
-    }
-
     if (input_mode == INPUT_MODE_QWERTY) {
         status = run_qwerty(&app);
     } else {
         if (app_wants_keyboard_events(&app)) {
-            if (!platform_init_listen_only(handle_phrase_key_input, &app)) {
+            if (!platform_init_listen_only(handle_input, &app)) {
                 remove_hint_index(&app);
                 status = 1;
                 goto cleanup;
@@ -1224,8 +1035,6 @@ int main(int argc, char **argv)
 
     remove_hint_index(&app);
 cleanup:
-    phrase_mic_stop(app.mic);
-    phrase_keys_destroy(&phrase_keys);
     steno_destroy(app.steno);
     if (suggestion_log_file != NULL && fclose(suggestion_log_file) != 0 && status == 0) {
         status = 1;

@@ -1,10 +1,12 @@
 {
+  "SHED": "shed",
+  "STWHFD": "she had",
   "-T": "the",
   "TPH": "in",
   "PW-G": "beginning",
   "TPH-T": "in the",
   "TPH-T/PW-G": "in the beginning",
-  "SKPWO-T/TO": "dictionary extended phrase fallback",
+  "SKPWO-T/TO": "dictionary extended raw stroke",
   "KWEUBG": "quick",
   "-L": "{^ly}",
   "KWEUL": "quickly",

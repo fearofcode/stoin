@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -17,7 +18,7 @@ import (
 
 func testApp(t *testing.T) *App {
 	t.Helper()
-	app, err := NewAppWithPhrasing(t.TempDir()+"/srs.sqlite3", "../../phrasing.json")
+	app, err := NewAppWithOptions(t.TempDir()+"/srs.sqlite3", "../../stoin-config.json", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +51,7 @@ INSERT INTO decks(id, name, created_at) VALUES(1, 'legacy deck', '2026-01-01T00:
 		t.Fatal(err)
 	}
 
-	app, err := NewAppWithPhrasing(dbPath, "../../phrasing.json")
+	app, err := NewApp(dbPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +124,7 @@ VALUES(1, 1, 'legacy item', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', '202
 		t.Fatal(err)
 	}
 
-	app, err := NewAppWithPhrasing(dbPath, "../../phrasing.json")
+	app, err := NewApp(dbPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,7 +206,7 @@ INSERT INTO items(
 		t.Fatal(err)
 	}
 
-	app, err := NewAppWithPhrasing(dbPath, "../../phrasing.json")
+	app, err := NewApp(dbPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1076,7 +1077,7 @@ func TestHintRouteUsesConfiguredDictionaryStack(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	app, err := NewAppWithOptions(filepath.Join(dir, "srs.sqlite3"), "../../phrasing.json", configPath, "")
+	app, err := NewAppWithOptions(filepath.Join(dir, "srs.sqlite3"), configPath, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1137,7 +1138,6 @@ func TestHintRoutePrefersRunningStoinPhraseIndex(t *testing.T) {
 
 	app, err := NewAppWithOptions(
 		filepath.Join(dir, "srs.sqlite3"),
-		"../../phrasing.json",
 		configPath,
 		hintIndexPath,
 	)
@@ -2005,60 +2005,16 @@ func TestStaticPhrasingTrainerScript(t *testing.T) {
 		t.Fatalf("expected static trainer script, got %d", rec.Code)
 	}
 	body := rec.Body.String()
-	if !strings.Contains(body, "new URL('/phrasing-data.json'") ||
-		!strings.Contains(body, "dataURL.searchParams.set('_', Date.now() + '-' + Math.random())") ||
-		!strings.Contains(body, "fetch(dataURL") ||
-		!strings.Contains(body, "cache: 'no-store'") ||
-		!strings.Contains(body, "'Cache-Control': 'no-cache'") ||
-		!strings.Contains(body, "validatePhraseData") ||
-		!strings.Contains(body, "initial_verbs") ||
-		!strings.Contains(body, "final_verbs") ||
-		!strings.Contains(body, "nonverbs") ||
-		!strings.Contains(body, "generateFinalVerbPrompts") ||
-		!strings.Contains(body, "generateNonverbPrompts") ||
-		!strings.Contains(body, "pastedPhrasePool") ||
-		!strings.Contains(body, "allPhrasingPromptLookup") ||
-		!strings.Contains(body, "phraseSourceSelect") ||
-		!strings.Contains(body, "phrasePastedList") ||
-		!strings.Contains(body, "Not found in the phrase system") ||
-		!strings.Contains(body, "combineStrokeParts(['U', starter.stroke") ||
-		!strings.Contains(body, "combineStrokeParts(['E', prefix.stroke") ||
-		!strings.Contains(body, "tail.text || 'no tail'") ||
-		!strings.Contains(body, "initialFormLabel") ||
-		!strings.Contains(body, "case '*E': return 'to-infinitive") ||
-		!strings.Contains(body, "case 'AE': return 'base form") ||
-		!strings.Contains(body, "case 'A*E': return 'plural present of be") ||
-		!strings.Contains(body, "third-person singular present (he/she/it goes)") ||
-		!strings.Contains(body, "modal could + base form (could go)") ||
-		!strings.Contains(body, "modal auxiliary (can / could)") ||
-		!strings.Contains(body, "progressive (a form of be + present participle: is going)") ||
-		!strings.Contains(body, "perfect (a form of have + past participle: has gone)") ||
-		!strings.Contains(body, "perfect progressive (a form of have + been + present participle: has been going)") ||
-		!strings.Contains(body, "auxiliary only (main-verb slot empty: do not / can / be / have / have been)") ||
-		!strings.Contains(body, "past-form selection") ||
-		!strings.Contains(body, "starter.label") ||
-		!strings.Contains(body, "combineStrokeParts") ||
-		!strings.Contains(body, "phraseFilterInput") ||
-		!strings.Contains(body, "phraseShowOutlines") ||
-		!strings.Contains(body, "phraseStorageKey") ||
-		!strings.Contains(body, "localStorage") ||
-		!strings.Contains(body, "restorePhraseSettings") ||
-		!strings.Contains(body, "savePhraseSettings") ||
-		!strings.Contains(body, "repeatedShuffledPasses") ||
-		!strings.Contains(body, "for (let j = 0; j < pass.length; j++)") ||
-		!strings.Contains(body, "repeatedPromptBlocks") ||
-		!strings.Contains(body, "normalizedPromptPhrase") {
-		t.Fatalf("expected trainer script contents, got %q", rec.Body.String())
-	}
-	if strings.Contains(body, "initialVerbStrokeBits") ||
-		strings.Contains(body, "uniqueStrings(entry.texts).join(' / ')") ||
-		strings.Contains(body, "examples.join(' / ')") {
-		t.Fatalf("expected pedal-scoped prompts and compact IV labels, got %q", body)
+	for _, part := range []string{"phrasing-data.json", "pastedPhrasePool", "phraseClass", "savePhraseSettings", "repeatedShuffledPasses"} {
+		if !strings.Contains(body, part) {
+			t.Errorf("missing %s", part)
+		}
 	}
 }
 
 func TestStaticAndJSONResponsesAreNeverCached(t *testing.T) {
 	app := testApp(t)
+	app.hints.configPath = trainerFixture(t)
 	mux := http.NewServeMux()
 	app.routes(mux)
 
@@ -2098,45 +2054,57 @@ func TestStaticAndJSONResponsesAreNeverCached(t *testing.T) {
 	}
 }
 
-func TestPhrasingDataIsReadFreshOnEveryRequest(t *testing.T) {
+func trainerFixture(t *testing.T) string {
+	t.Helper()
 	dir := t.TempDir()
-	phrasingPath := filepath.Join(dir, "phrasing.json")
-	if err := os.WriteFile(phrasingPath, []byte(`{"version":"first"}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	app, err := NewAppWithPhrasing(filepath.Join(dir, "srs.sqlite3"), phrasingPath)
+	config := filepath.Join(dir, "config.json")
+	phrases, custom := filepath.Join(dir, "phrases.json"), filepath.Join(dir, "custom.json")
+	data, err := json.Marshal(map[string]any{"dictionaries": []any{
+		map[string]any{"path": phrases, "phrasing": true}, custom,
+		map[string]any{"path": "missing.json", "phrasing": true, "enabled": false},
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		if err := app.db.Close(); err != nil {
+	for path, body := range map[string]string{
+		config:  string(data),
+		phrases: `{"STWHFD":"she had","TWFBD":"had a","TWHF":"he has","*":"=undo","#S":"number one","HA/HOE":"two strokes","TP-T":"{^two words}"}`,
+		custom:  `{"SHED":"shed","TWF-BD":"personal","TWH-F":"","TWH":"when it"}`,
+	} {
+		if err := os.WriteFile(path, []byte(body), 0600); err != nil {
 			t.Fatal(err)
 		}
-	})
-	mux := http.NewServeMux()
-	app.routes(mux)
+	}
+	return config
+}
 
-	readVersion := func() string {
+func TestTrainerUsesCurrentStack(t *testing.T) {
+	app := testApp(t)
+	config := trainerFixture(t)
+	app.hints.configPath = config
+	get := func() (map[string]string, map[string]string) {
 		t.Helper()
-		req := httptest.NewRequest(http.MethodGet, "/phrasing-data.json", nil)
-		req.Header.Set("If-None-Match", `"stale"`)
-		req.Header.Set("If-Modified-Since", time.Now().Add(24*time.Hour).Format(http.TimeFormat))
 		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, req)
-		if rec.Code != http.StatusOK {
-			t.Fatalf("expected fresh 200 response, got %d", rec.Code)
+		app.handlePhrasingData(rec, httptest.NewRequest(http.MethodGet, "/phrasing-data.json", nil))
+		var response struct {
+			Phrases    map[string]string
+			Dictionary map[string]string
 		}
-		return strings.TrimSpace(rec.Body.String())
+		if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
+			t.Fatal(err)
+		}
+		return response.Phrases, response.Dictionary
 	}
-
-	if got := readVersion(); got != `{"version":"first"}` {
-		t.Fatalf("expected first file contents, got %q", got)
+	entries, other := get()
+	if len(entries) != 1 || entries["STWHFD"] != "she had" || len(other) != 1 || other["TWH"] != "when it" {
+		t.Fatalf("unexpected trainer data %v %v", entries, other)
 	}
-	if err := os.WriteFile(phrasingPath, []byte(`{"version":"second"}`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(filepath.Dir(config), "custom.json"), []byte(`{"STWHFD":"new text"}`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if got := readVersion(); got != `{"version":"second"}` {
-		t.Fatalf("expected updated file contents, got %q", got)
+	entries, other = get()
+	if other["STWHFD"] != "new text" || entries["STWHFD"] != "" || entries["TWFBD"] != "had a" {
+		t.Fatalf("stale data %v %v", entries, other)
 	}
 }
 
@@ -2172,59 +2140,14 @@ func TestStaticSessionScriptIncludesHints(t *testing.T) {
 	}
 }
 
-func TestPhrasingDataRoute(t *testing.T) {
-	app := testApp(t)
-	mux := http.NewServeMux()
-	app.routes(mux)
-	req := httptest.NewRequest(http.MethodGet, "/phrasing-data.json", nil)
-	rec := httptest.NewRecorder()
-
-	mux.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("expected phrasing data, got %d with body %q", rec.Code, rec.Body.String())
-	}
-	body := rec.Body.String()
-	for _, want := range []string{
-		`"initial_verbs"`,
-		`"final_verbs"`,
-		`"nonverbs"`,
-		`"id": "an"`,
-		`"text": "an"`,
-		`"id": "at"`,
-		`"id": "like"`,
-		`"stroke": "-BL"`,
-		`"stroke": "PH"`,
-		`"stroke": "SWR"`,
-		`"stroke": "WH"`,
-		`"stroke": "STP"`,
-		`"stroke": "KH"`,
-		`"stroke": "SKP"`,
-		`"stroke": "TPW"`,
-		`"stroke": "TPR"`,
-		`"stroke": "WR"`,
-		`"stroke": "TKP"`,
-		`"stroke": "PR"`,
-		`"stroke": "SKH"`,
-		`"though"`,
-		`"stroke": "KHR"`,
-		`"stroke": "TKPWH"`,
-		`"stroke": "SK"`,
-		`"stroke": "TP"`,
-		`"stroke": "ST"`,
-		`"stroke": "TKW"`,
-		`"label": "there (plural)"`,
-		`"text": "there"`,
-		`"could expect"`,
-		`"-PGTS"`,
-		`"suffix": "like"`,
-		`"present_participle"`,
-	} {
-		if !strings.Contains(body, want) {
-			t.Fatalf("expected phrasing data to contain %q, got %q", want, body)
-		}
-	}
-}
-
 func contains(s string, sub string) bool {
 	return strings.Contains(s, sub)
+}
+
+func TestHintOutlinePreservesHands(t *testing.T) {
+	for raw, expected := range map[string]string{"KPW-F": "KPWF", "PHR-DZ": "PHRDZ", "SA-P": "SAP", "R-R": "R-R", "H-RB": "H-RB", "SHED/-R": "SHED/-R"} {
+		if got := hintOutline(raw); got != expected {
+			t.Errorf("%s gave %s, want %s", raw, got, expected)
+		}
+	}
 }

@@ -2,8 +2,6 @@
 #define STENO_H
 
 #include "platform.h"
-#include "phrase_keys.h"
-#include "phrasing.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -25,12 +23,6 @@ typedef struct Spacing_State {
     char *spacing;
 } Spacing_State;
 
-typedef struct Stroke_Input {
-    uint64_t bits;
-    bool phrase_active;
-    uint64_t received_ns;
-} Stroke_Input;
-
 typedef struct Steno_Config {
     const char *keymap_path;
     const char *dictionary_path;
@@ -38,8 +30,6 @@ typedef struct Steno_Config {
     const bool *dictionary_enabled;
     size_t dictionary_path_count;
     const char *word_list_path;
-    const char *phrasing_path;
-    Phrase_Pulse *phrase_pulse;
     Send_Text_Fn send_text;
     Delete_Text_Fn delete_text;
     Send_Key_Combination_Fn send_key_combination;
@@ -54,17 +44,12 @@ Steno *steno_create(const Steno_Config *config);
 void steno_destroy(Steno *steno);
 
 bool steno_handle_event(Steno *steno, const Input_Event *event);
-bool steno_handle_stroke(Steno *steno, Stroke_Input stroke);
 bool steno_handle_stroke_bits(Steno *steno, uint64_t bits);
-void steno_set_phrase_active(Steno *steno, bool is_down);
 void steno_set_session_active(Steno *steno, bool active);
 bool steno_reload_dictionary(Steno *steno);
 bool steno_reload_dictionary_if_changed(Steno *steno);
-bool steno_reload_phrasing(Steno *steno);
-bool steno_reload_phrasing_if_changed(Steno *steno);
 uint64_t steno_source_revision(const Steno *steno);
 bool steno_get_dictionary_paths(const Steno *steno, const char *const **out_paths, size_t *out_path_count);
-bool steno_get_phrasing_path(const Steno *steno, const char **out_path);
 size_t steno_key_binding_count(const Steno *steno);
 size_t steno_dictionary_count(const Steno *steno);
 size_t steno_translation_history_stroke_count(const Steno *steno);

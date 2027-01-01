@@ -32,15 +32,13 @@ capacity. If 10 or more are still learning, the app introduces no queued cards;
 as that backlog graduates, open slots can be filled without exceeding 10 newly
 introduced cards in the same day.
 
-While Stoin is running, it publishes `.stoin-runtime-hints.json` from its
-resolved in-memory dictionary stack and phrase generator. The SRS app prefers
-that index, so `--dictionary` and `--phrasing` arguments passed to Stoin, stack
-overrides, and hot reloads are reflected in review/practice hints. Phrase hints
-are labeled as initial verb, final verb, or non-verb phrases.
+Stoin publishes its active dictionary hints to `.stoin-runtime-hints.json`.
+Review and practice use this index when available, including any dictionaries
+passed on the command line and changes picked up by hot reload.
 
-Stoin removes the runtime index on a normal exit. When it is not present, the
-SRS app falls back to `stoin-config.json`. Point the fallback loader at another
-configuration with:
+Stoin removes the index on a normal exit. Without the index the app uses
+`stoin-config.local.json` if present, then `stoin-config.json`. To choose
+another configuration for fallback hints and the phrasing trainer, run
 
 ```sh
 go run ./cmd/stoin-srs-web --config my-stoin-config.json
@@ -163,7 +161,7 @@ preserved, and both selected and all-word practice remain available.
 Practice mode accepts a practice count before starting the session.
 
 During review or practice, `Hint` shows the current word's outline from the
-running Stoin process when available, including its generated phrasing systems.
+running Stoin process when available.
 Requesting a hint marks that item as missed for the session, but leaves the word
 active until you type it correctly. In review and practice modes, that means the
 item is scheduled the same way as a skipped item when the session is submitted.
@@ -180,19 +178,23 @@ submit.
 
 ## Phrasing Trainer
 
-The root page links to `/phrasing`, a non-SRS trainer for Stoin's IV/FV/NV
-phrasing assignments. It reads the same `initial_verbs`, `final_verbs`, and
-`nonverbs` data used by the app and generates drills from selectable banks,
-including the `U` final-verb and `E` nonverb markers.
+Open [the trainer](http://127.0.0.1:8080/phrasing) to drill plain,
+single-stroke phrases. It loads the configured dictionaries in order and
+respects disabled entries and later overrides. Use the same `--config` for
+both programs. Stoin's command-line dictionary overrides only affect the
+running engine and its review hints.
 
-Choose how many repetitions to practice, select IV/FV/NV banks, then practice
-shuffled passes, random prompts, or selected bank-order blocks.
+Start with **First TW phrases** in the [phrasing guide](phrasing-reference.md).
+The **Verb first** sets let you practice “be”, “have” and “do” separately.
+Try “have a”, “has a” and “had a” to see the same starter and ending with
+different modifiers. Compare `TWHBS` for “has a” with `TWHUBS` for “he is a”.
 
-To drill “does not work” (`*URBG`) and “did not work” (`*URBGD`), select
-Final verbs, the empty starter, the negative operator without a modal, the
-simple structure, and both `work` enders. You can also paste phrases one per
-line to practice the engine's preferred outline for each phrase.
+You can practice both orders of “had”, select a class, or paste a list
+with one phrase per line and choose **Restart**. Pasted hints favor TW,
+TW with U, SK, SK with U, WH and WH with U in that order. Within each
+class, the shortest chord comes first. When the phrase tables have no
+match, the trainer uses the regular dictionary. Lookup shows the other
+outlines too. Refresh the page after changing your dictionaries.
 
-With Node.js installed, `make test` includes a comparison of the trainer's
-preferred outlines with the C engine's suggestions for both `phrasing.json`
-and `tests/test-phrasing.json`. Run `make test-trainer` for this check alone.
+These drills leave SRS scheduling alone. Run `make test-trainer` to check
+the browser logic with Node.js.

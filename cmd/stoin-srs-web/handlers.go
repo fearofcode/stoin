@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -168,17 +167,30 @@ func (a *App) handlePhrasingData(w http.ResponseWriter, r *http.Request) {
 		methodNotAllowed(w)
 		return
 	}
-	data, err := os.ReadFile(a.phrasingPath)
+	entries, _, err := configuredOutlines(r.Context(), a.hints.configPath)
 	if err != nil {
-		http.Error(w, "could not read phrasing data", http.StatusInternalServerError)
+		http.Error(w, "could not read dictionaries", http.StatusInternalServerError)
 		return
 	}
-	if !json.Valid(data) {
-		http.Error(w, "phrasing data is not valid JSON", http.StatusInternalServerError)
-		return
+	// Split after applying overrides so a custom translation never inherits
+	// the previous entry's phrase lesson or hint priority.
+	phrases, dictionary := map[string]string{}, map[string]string{}
+	for stroke, entry := range entries {
+		text := entry.text
+		if strings.ContainsAny(stroke, "#/0123456789") || !translationCanBeHinted(text) || len(strings.Fields(text)) < 2 {
+			continue
+		}
+		if entry.phrasing {
+			phrases[stroke] = text
+		} else {
+			dictionary[stroke] = text
+		}
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	_, _ = w.Write(data)
+	_ = json.NewEncoder(w).Encode(struct {
+		Phrases    map[string]string `json:"phrases"`
+		Dictionary map[string]string `json:"dictionary"`
+	}{phrases, dictionary})
 }
 
 func (a *App) handleHint(w http.ResponseWriter, r *http.Request) {

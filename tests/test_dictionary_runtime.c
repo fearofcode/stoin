@@ -28,17 +28,6 @@ static void test_dictionary_watch_callback(void *userdata)
     }
 }
 
-static void test_phrasing_watch_callback(void *userdata)
-{
-    Watch_Test *watch = userdata;
-    if (watch == NULL) {
-        return;
-    }
-    if (steno_reload_phrasing_if_changed(watch->steno)) {
-        ++watch->reload_count;
-    }
-}
-
 static size_t substring_occurrence_count(const char *text, const char *substring)
 {
     if (text == NULL || substring == NULL || substring[0] == '\0') {
@@ -213,152 +202,6 @@ bool test_dictionary_runtime(void)
         ok = ok && steno_handle_stroke_bits(reload_steno, reload_bits);
         ok = ok && expect_string("platform dictionary watcher reload", output.text, " watched");
 
-        const char *reload_phrasing_path = "build/test-hot-reload-phrasing.json";
-        const char *phrasing_is =
-            "{\n"
-            "  \"initial_verbs\": {\n"
-            "    \"tails\": [{\"id\": \"a\", \"stroke\": \"-B\", \"text\": \"a\"}],\n"
-            "    \"stems\": [{\"stroke\": \"SKPO\", \"forms\": [{\"stroke\": \"\", \"text\": \"is\"}]}]\n"
-            "  },\n"
-            "  \"final_verbs\": {\n"
-            "    \"starters\": [],\n"
-            "    \"operators\": [],\n"
-            "    \"structures\": [],\n"
-            "    \"verbs\": [],\n"
-            "    \"enders\": []\n"
-            "  }\n"
-            "}\n";
-        const char *phrasing_was =
-            "{\n"
-            "  \"initial_verbs\": {\n"
-            "    \"tails\": [{\"id\": \"a\", \"stroke\": \"-B\", \"text\": \"a\"}],\n"
-            "    \"stems\": [{\"stroke\": \"SKPO\", \"forms\": [{\"stroke\": \"\", \"text\": \"was\"}]}]\n"
-            "  },\n"
-            "  \"final_verbs\": {\n"
-            "    \"starters\": [],\n"
-            "    \"operators\": [],\n"
-            "    \"structures\": [],\n"
-            "    \"verbs\": [],\n"
-            "    \"enders\": []\n"
-            "  }\n"
-            "}\n";
-        const char *phrasing_are =
-            "{\n"
-            "  \"initial_verbs\": {\n"
-            "    \"tails\": [{\"id\": \"a\", \"stroke\": \"-B\", \"text\": \"a\"}],\n"
-            "    \"stems\": [{\"stroke\": \"SKPO\", \"forms\": [{\"stroke\": \"\", \"text\": \"are\"}]}]\n"
-            "  },\n"
-            "  \"final_verbs\": {\n"
-            "    \"starters\": [],\n"
-            "    \"operators\": [],\n"
-            "    \"structures\": [],\n"
-            "    \"verbs\": [],\n"
-            "    \"enders\": []\n"
-            "  }\n"
-            "}\n";
-        const char *phrasing_duplicate_iv_tail =
-            "{\n"
-            "  \"initial_verbs\": {\n"
-            "    \"tails\": [\n"
-            "      {\"id\": \"a\", \"stroke\": \"-B\", \"text\": \"a\"},\n"
-            "      {\"id\": \"the\", \"stroke\": \"-B\", \"text\": \"the\"}\n"
-            "    ],\n"
-            "    \"stems\": [{\"stroke\": \"SKPO\", \"forms\": [{\"stroke\": \"\", \"text\": \"is\"}]}]\n"
-            "  },\n"
-            "  \"final_verbs\": {\n"
-            "    \"starters\": [],\n"
-            "    \"operators\": [],\n"
-            "    \"structures\": [],\n"
-            "    \"verbs\": [],\n"
-            "    \"enders\": []\n"
-            "  }\n"
-            "}\n";
-        const char *phrasing_iv_nv_marker_collision =
-            "{\n"
-            "  \"initial_verbs\": {\n"
-            "    \"tails\": [{\"id\": \"a\", \"stroke\": \"-B\", \"text\": \"a\"}],\n"
-            "    \"stems\": [{\"stroke\": \"S\", \"forms\": [{\"stroke\": \"E\", \"text\": \"see\"}]}]\n"
-            "  },\n"
-            "  \"nonverbs\": {\n"
-            "    \"prefixes\": [{\"stroke\": \"S\", \"text\": \"I\"}],\n"
-            "    \"tails\": [{\"id\": \"a\", \"stroke\": \"-B\", \"text\": \"a\"}]\n"
-            "  },\n"
-            "  \"final_verbs\": {\n"
-            "    \"starters\": [],\n"
-            "    \"operators\": [],\n"
-            "    \"structures\": [],\n"
-            "    \"verbs\": [],\n"
-            "    \"enders\": []\n"
-            "  }\n"
-            "}\n";
-        ok = ok && write_text_file(reload_phrasing_path, phrasing_is);
-        Steno_Config phrasing_reload_config = config;
-        phrasing_reload_config.phrasing_path = reload_phrasing_path;
-        Steno *phrasing_reload_steno = steno_create(&phrasing_reload_config);
-        ok = ok && phrasing_reload_steno != NULL;
-        if (phrasing_reload_steno != NULL) {
-            const uint64_t initial_phrasing_revision =
-                steno_source_revision(phrasing_reload_steno);
-            clear_test_output(&output);
-            ok = ok && handle_phrase_test_stroke(phrasing_reload_steno, "SKPO-B");
-            ok = ok && expect_string("hot reload initial phrasing", output.text, "is a");
-
-            ok = ok && write_text_file(reload_phrasing_path, "{");
-            ok = ok && !steno_reload_phrasing(phrasing_reload_steno);
-            ok = ok && expect_u64(
-                "failed phrasing reload keeps source revision",
-                steno_source_revision(phrasing_reload_steno),
-                initial_phrasing_revision);
-            clear_test_output(&output);
-            ok = ok && handle_phrase_test_stroke(phrasing_reload_steno, "SKPO-B");
-            ok = ok && expect_string("hot reload keeps old phrasing on parse failure", output.text, " is a");
-
-            ok = ok && write_text_file(reload_phrasing_path, phrasing_duplicate_iv_tail);
-            ok = ok && !steno_reload_phrasing(phrasing_reload_steno);
-            clear_test_output(&output);
-            ok = ok && handle_phrase_test_stroke(phrasing_reload_steno, "SKPO-B");
-            ok = ok && expect_string("hot reload keeps old phrasing on duplicate stroke", output.text, " is a");
-
-            ok = ok && write_text_file(reload_phrasing_path, phrasing_iv_nv_marker_collision);
-            ok = ok && !steno_reload_phrasing(phrasing_reload_steno);
-            clear_test_output(&output);
-            ok = ok && handle_phrase_test_stroke(phrasing_reload_steno, "SKPO-B");
-            ok = ok && expect_string("hot reload rejects IV/NV marker collision", output.text, " is a");
-
-            ok = ok && write_text_file(reload_phrasing_path, phrasing_was);
-            ok = ok && steno_reload_phrasing(phrasing_reload_steno);
-            ok = ok && expect_u64(
-                "phrasing reload advances source revision",
-                steno_source_revision(phrasing_reload_steno),
-                initial_phrasing_revision + 1);
-            clear_test_output(&output);
-            ok = ok && handle_phrase_test_stroke(phrasing_reload_steno, "SKPO-B");
-            ok = ok && expect_string("hot reload updated phrasing", output.text, " was a");
-
-            Watch_Test phrase_watch = {
-                .steno = phrasing_reload_steno,
-            };
-            const char *const phrase_watch_paths[] = { reload_phrasing_path };
-            ok = ok && platform_file_watcher_start(
-                phrase_watch_paths,
-                sizeof(phrase_watch_paths) / sizeof(phrase_watch_paths[0]),
-                test_phrasing_watch_callback,
-                &phrase_watch
-            );
-            ok = ok && write_text_file(reload_phrasing_path, phrasing_are);
-            for (size_t attempt = 0; ok && phrase_watch.reload_count == 0 && attempt < 50; ++attempt) {
-                platform_file_watcher_poll();
-                platform_sleep_ms(10);
-            }
-            platform_file_watcher_stop();
-            ok = ok && phrase_watch.reload_count > 0;
-            clear_test_output(&output);
-            ok = ok && handle_phrase_test_stroke(phrasing_reload_steno, "SKPO-B");
-            ok = ok && expect_string("platform phrasing watcher reload", output.text, " are a");
-            steno_destroy(phrasing_reload_steno);
-        }
-        remove(reload_phrasing_path);
-
         ok = ok && !send_raw_key_event(reload_steno, TEST_KEYCODE_LEFT_CONTROL, true, true, false, false);
         ok = ok && send_raw_key_event(reload_steno, TEST_KEYCODE_ESCAPE, true, false, false, false);
         ok = ok && send_raw_key_event(reload_steno, TEST_KEYCODE_ESCAPE, false, false, false, false);
@@ -425,7 +268,7 @@ bool test_dictionary_runtime(void)
                 "\"alpha\":{\"outline\":\"SKWR\",\"source\":\"dictionary\"}") != NULL;
             ok = ok && strstr(
                 hint_index,
-                "\"is a\":{\"outline\":\"SKPWOB\",\"source\":\"initial_verb\"}") != NULL;
+                "\"is a\":{\"outline\":\"A\",\"source\":\"dictionary\"}") != NULL;
             ok = ok && strstr(hint_index, "\"old value\"") == NULL;
             free(hint_index);
         }
@@ -451,23 +294,14 @@ bool test_dictionary_runtime(void)
             ok = ok && stroke_string_to_bits("KAT", &trace_cat_bits);
             ok = ok && stroke_string_to_bits("#*", &trace_toggle_star_bits);
             ok = ok && steno_handle_stroke_bits(trace_steno, trace_bits);
-            ok = ok && handle_phrase_test_stroke(trace_steno, "SKPWO-B");
             ok = ok && handle_test_stroke(trace_steno, "SKPWO-B");
             ok = ok && handle_test_stroke(trace_steno, "#KW");
             ok = ok && handle_test_stroke(trace_steno, "SAO");
             ok = ok && steno_handle_stroke_bits(trace_steno, trace_cat_bits);
-            ok = ok && steno_handle_stroke(trace_steno, ((Stroke_Input) {
-                .bits = trace_toggle_star_bits,
-            }));
+            ok = ok && steno_handle_stroke_bits(trace_steno, trace_toggle_star_bits);
             ok = ok && expect_trace_contains(trace_file, "trace translated stroke", "-T -> the\n");
             ok = ok && expect_trace_contains(
-                trace_file,
-                "trace phrase stroke",
-                "SKPWOB [phrase] -> is a\n");
-            ok = ok && expect_trace_contains(
-                trace_file,
-                "trace phrase fallback stroke",
-                "SKPWOB [phrase fallback] -> is a\n");
+                trace_file, "trace raw stroke", "SKPWOB -> [untranslated]\n");
             ok = ok && expect_trace_contains(
                 trace_file,
                 "trace dictionary stroke with number bar",
@@ -712,23 +546,23 @@ bool test_dictionary_runtime(void)
         phrase_suggestions_config.suggestion_log_file = phrase_suggestion_log_file;
         phrase_suggestions_config.print_suggestions = true;
 
-        Steno *initial_verb_suggestions_steno = steno_create(&phrase_suggestions_config);
-        ok = ok && initial_verb_suggestions_steno != NULL;
-        if (initial_verb_suggestions_steno != NULL) {
+        Steno *multiword_steno = steno_create(&phrase_suggestions_config);
+        ok = ok && multiword_steno != NULL;
+        if (multiword_steno != NULL) {
             clear_test_output(&output);
-            ok = ok && handle_test_stroke(initial_verb_suggestions_steno, "S");
-            ok = ok && handle_test_stroke(initial_verb_suggestions_steno, "T");
+            ok = ok && handle_test_stroke(multiword_steno, "S");
+            ok = ok && handle_test_stroke(multiword_steno, "T");
             ok = ok && expect_file_contains(
                 phrase_suggestions_file,
-                "phrase suggestion wins over dictionary suggestion",
-                "Suggestion [initial verb]: Use SKPWOB for \"is a\"\n");
+                "dictionary phrase suggestion",
+                "Suggestion [dictionary]: Use TPH-T for \"is a\"\n");
             ok = ok && expect_file_contains(
                 phrase_suggestion_log_file,
                 "phrase suggestion log source",
-                "\"source\":\"initial_verb\"");
-            ok = ok && handle_test_stroke(initial_verb_suggestions_steno, "TP-PL");
-            ok = ok && handle_test_stroke(initial_verb_suggestions_steno, "S");
-            ok = ok && handle_test_stroke(initial_verb_suggestions_steno, "T");
+                "\"source\":\"dictionary\"");
+            ok = ok && handle_test_stroke(multiword_steno, "TP-PL");
+            ok = ok && handle_test_stroke(multiword_steno, "S");
+            ok = ok && handle_test_stroke(multiword_steno, "T");
             char repeated_suggestions[2048] = {0};
             ok = ok && read_file_contents(
                 phrase_suggestions_file,
@@ -738,36 +572,11 @@ bool test_dictionary_runtime(void)
                 "sentence capitalization repeats phrase suggestion",
                 substring_occurrence_count(
                     repeated_suggestions,
-                    "Suggestion [initial verb]: Use SKPWOB for \"is a\"\n"),
+                    "Suggestion [dictionary]: Use TPH-T for \"is a\"\n"),
                 2);
-            steno_destroy(initial_verb_suggestions_steno);
+            steno_destroy(multiword_steno);
         }
 
-        Steno *final_verb_suggestions_steno = steno_create(&phrase_suggestions_config);
-        ok = ok && final_verb_suggestions_steno != NULL;
-        if (final_verb_suggestions_steno != NULL) {
-            clear_test_output(&output);
-            ok = ok && handle_test_stroke(final_verb_suggestions_steno, "K");
-            ok = ok && handle_test_stroke(final_verb_suggestions_steno, "S");
-            ok = ok && expect_file_contains(
-                phrase_suggestions_file,
-                "final verb phrase suggestion",
-                "Suggestion [final verb]: Use SKWHRUB for \"she is\"\n");
-            steno_destroy(final_verb_suggestions_steno);
-        }
-
-        Steno *nonverb_suggestions_steno = steno_create(&phrase_suggestions_config);
-        ok = ok && nonverb_suggestions_steno != NULL;
-        if (nonverb_suggestions_steno != NULL) {
-            clear_test_output(&output);
-            ok = ok && handle_test_stroke(nonverb_suggestions_steno, "W");
-            ok = ok && handle_test_stroke(nonverb_suggestions_steno, "T");
-            ok = ok && expect_file_contains(
-                phrase_suggestions_file,
-                "nonverb phrase suggestion",
-                "Suggestion [non verb]: Use TWEB for \"with a\"\n");
-            steno_destroy(nonverb_suggestions_steno);
-        }
     }
     if (phrase_suggestion_log_file != NULL) {
         fclose(phrase_suggestion_log_file);
